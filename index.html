@@ -342,6 +342,10 @@ input.hidden-inp{position:absolute;opacity:0;width:1px;height:1px;pointer-events
           </div>
         </div>
       </div>
+      <div class="card" id="card-prog" style="margin-bottom:14px;">
+        <div class="card-ttl">Pagos programados · <span id="prog-mes" style="font-weight:400;color:var(--text3);">—</span></div>
+        <div id="prog-body"></div>
+      </div>
       <div style="display:grid;grid-template-columns:1fr 300px;gap:11px;">
         <div class="card">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
@@ -2786,6 +2790,7 @@ function manejarConfigLive(c){
   if(PAGOS_PROG !== null && (!(c && c.pagosProg && c.pagosProg.ts) || (+(_lsGet('zar_pagos_prog_ts') || 0)) > +c.pagosProg.ts)) cfgPushCampo({ pagosProg: { ts: +(_lsGet('zar_pagos_prog_ts') || Date.now()), items: PAGOS_PROG } });
   respaldoActualizarBtn();
   safe(renderMPCard,'renderMPCard'); safe(renderTopeCard,'renderTopeCard'); safe(renderCashCal45,'renderCashCal45');
+  safe(renderPresupuesto,'renderPresupuesto'); safe(renderProgTorta,'renderProgTorta');
 }
 function respaldoActualizarBtn(){
   blindajeEstado();
@@ -3095,6 +3100,7 @@ function prgGuardar(){
   _lsSet('zar_pagos_prog', PAGOS_PROG || []); _lsSet('zar_pagos_prog_ts', ts);
   cfgPushCampo({ pagosProg: { ts, items: PAGOS_PROG || [] } });   // lista vacía: Firebase omite el array, por eso viaja con ts
   safe(renderCashCal45, 'renderCashCal45');
+  safe(renderPresupuesto, 'renderPresupuesto'); safe(renderProgTorta, 'renderProgTorta');   // 02/12: omitir/borrar no escribe gasto y dejaba la card vieja
 }
 // Fechas de vencimiento (ISO) de un ítem dentro de [desde, hasta]. Mensual: mismo día cada mes (31 → último día del mes).
 function _prgOcc(it, desde, hasta){
@@ -4595,6 +4601,7 @@ function renderDash(){
   set('k-sal2',`${tasa>=0?'+':''}${tasa.toFixed(1)}% tasa de ahorro`);
   updatePie(gas); renderTx(); populateCatFilter();
   safe(renderPresupuesto,'renderPresupuesto');
+  safe(renderProgTorta,'renderProgTorta');
   renderArkad();
   renderDestinosIngreso();
   renderNotasIngresoMensual();
@@ -4755,6 +4762,62 @@ function renderPresupuesto(){
 
   box.innerHTML = '<div style="' + col2 + '"><div>' + g + '</div><div>' + c + '</div></div>' + mm;
 }
+
+// ── Torta de pagos programados (02/12/2026, pedido de Pedro) ──────────────────
+// Aparte de «Gastos por categoría» a propósito: un pago programado NO es gasto hasta que se marca ✓ Pagado (ahí se escribe el
+// gasto real y entra solo a la otra torta). Mezclarlos contaría la misma plata dos veces y el total dejaría de coincidir con
+// «Gastos ARS». Muestra los vencimientos del mes visible que siguen sin pagar ni omitir, uno por ítem, con la fuente (sueldo/bono).
+let progChart = null;
+function renderProgTorta(){
+  const body = $('prog-body'); if(!body) return;
+  const y = S.year, m = S.month;
+  if(!y || !m){ body.innerHTML = ''; return; }
+  const mes = y + '-' + m, desde = mes + '-01', hasta = mes + '-31', hoy = _hoyISO();
+  const mt = $('prog-mes'); if(mt) mt.textContent = nombreMesLargo(y, m);
+  const pend = _prgPend(desde, hasta);
+  const tot = { sueldo: 0, bono: 0 }; let suma = 0;
+  pend.forEach(({ it, due }) => { tot[_prgFuente(it, due)] += (+it.m || 0); suma += (+it.m || 0); });
+  let pagN = 0, pagM = 0, omN = 0;
+  _prgLista().forEach(it => _prgOcc(it, desde, hasta).forEach(due => {
+    const v = it.pg && it.pg[due]; if(!v) return;
+    if(v === 'omitido') omN++; else { pagN++; pagM += (+it.m || 0); }
+  }));
+  const ant = _prgPend(_isoSumar(desde, -PRG_ATRAS_DIAS), _isoSumar(desde, -1));
+  const antM = ant.reduce((t, p) => t + (+p.it.m || 0), 0);
+  const col = i => COLORS[i % COLORS.length];
+  let leg = '';
+  if(pend.length){
+    leg = pend.map(({ it, due }, i) => {
+      const f = _prgFuente(it, due), venc = due < hoy;
+      return '<div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0;">'
+        + '<span style="width:9px;height:9px;border-radius:2px;background:' + col(i) + ';flex-shrink:0;"></span>'
+        + '<span style="flex:1;min-width:0;overflow-wrap:anywhere;color:var(--text2);">' + _escH(it.n || 'Pago')
+        + ' <span style="font-size:10px;color:' + (venc ? 'var(--red)' : 'var(--text3)') + ';">· ' + (venc ? 'vencido ' : 'vence ') + _fmtDM(due) + ' → ' + f + '</span></span>'
+        + '<span style="font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;">' + fmt(it.m) + '</span></div>';
+    }).join('')
+    + '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;border-top:1px solid var(--border);margin-top:6px;padding-top:6px;"><span>Sin pagar este mes (' + pend.length + ')</span><span style="font-variant-numeric:tabular-nums;">' + fmt(suma) + '</span></div>'
+    + '<div style="font-size:11px;color:var(--text2);margin-top:4px;">Con sueldo <strong>' + fmt(tot.sueldo) + '</strong> · con bono <strong>' + fmt(tot.bono) + '</strong></div>';
+  } else {
+    leg = '<div style="font-size:12px;color:var(--text3);line-height:1.5;">No hay pagos programados sin pagar en ' + nombreMesLargo(y, m) + '.</div>';
+  }
+  if(pagN || omN) leg += '<div style="font-size:11px;color:var(--text3);margin-top:6px;">Ya resuelto este mes: ' + (pagN ? pagN + ' pagado' + (pagN > 1 ? 's' : '') + ' (' + fmt(pagM) + ')' : '') + (pagN && omN ? ' · ' : '') + (omN ? omN + ' omitido' + (omN > 1 ? 's' : '') : '') + '.</div>';
+  if(ant.length) leg += '<div style="font-size:11px;color:var(--amber);margin-top:6px;line-height:1.5;">⚠️ ' + ant.length + ' vencido' + (ant.length > 1 ? 's' : '') + ' de meses anteriores sin marcar (' + fmt(antM) + '): no están en la torta. Marcalos ✓ Pagado u omitilos en 📆 Calendario de caja.</div>';
+  leg += '<div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.5;">No es gasto hasta que lo marcás ✓ Pagado (ahí pasa a «Gastos por categoría»). Se cargan desde Registrar con «Vence / se paga el».</div>';
+  body.innerHTML = '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">'
+    + '<div id="prog-ch-wrap" style="position:relative;flex:0 0 190px;width:190px;height:190px;' + (pend.length ? '' : 'display:none;') + '"><canvas id="prog-ch"></canvas></div>'
+    + '<div style="flex:1 1 260px;min-width:0;">' + leg + '</div></div>';
+  if(progChart){ progChart.destroy(); progChart = null; }
+  const cv = $('prog-ch');
+  if(cv && window.Chart && pend.length){
+    progChart = new Chart(cv.getContext('2d'), {
+      type: 'doughnut',
+      data: { labels: pend.map(p => p.it.n || 'Pago'), datasets: [{ data: pend.map(p => +p.it.m || 0), backgroundColor: pend.map((_, i) => col(i)), borderWidth: 0, hoverOffset: 5 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '64%', animation: { duration: 350 },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + fmt(c.parsed) } } } }
+    });
+  }
+}
+
 
 // ── Charts ────────────────────────────────────────────────────────────────────
 function initCharts(){
