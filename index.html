@@ -322,6 +322,10 @@ input.hidden-inp{position:absolute;opacity:0;width:1px;height:1px;pointer-events
         <div class="kpi"><div class="kpi-lbl">DTI ratio</div><div class="kpi-val r" id="k-dti">21.7%</div><div class="kpi-sub">Cuotas / Ingresos</div></div>
         <div class="kpi"><div class="kpi-lbl">Cartera Alyc</div><div class="kpi-val b" id="k-port">$649.838</div><div class="kpi-sub" id="k-port2">≈ USD 419</div></div>
       </div>
+      <div class="card" id="card-presup" style="margin-bottom:14px;">
+        <div class="card-ttl">Presupuesto del mes · <span id="pre-mes" style="font-weight:400;color:var(--text3);">—</span></div>
+        <div id="pre-body"></div>
+      </div>
       <div class="charts-row">
         <div class="card">
           <div class="card-ttl">Gastos por categoría</div>
@@ -407,8 +411,7 @@ input.hidden-inp{position:absolute;opacity:0;width:1px;height:1px;pointer-events
           <div class="card">
             <div class="card-ttl">Deudas activas</div>
             <div id="pago-pendiente-banner" style="margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--amber-l);border-left:3px solid var(--amber);font-size:12px;line-height:1.5;color:var(--text2);">
-              <span style="font-weight:700;color:var(--green);">✅ Pago de $3.200.000 (24/08) confirmado en el resumen de agosto</span><br>
-              Saldo real post-pago: <strong>$1.752.324,38</strong> (cierre 27/08 → vto 09/09). El Plan V TNA 62,74% quedó liquidado ese mismo ciclo; el de TNA 73% sigue activo, restan 2 cuotas.
+              Cargando estado del último resumen…
             </div>
             <table class="tbl">
               <thead><tr><th>Acreedor</th><th>Saldo</th><th>Cuota/mes</th><th>Rest.</th><th>Vto.</th><th></th><th>Acción</th></tr></thead>
@@ -719,7 +722,7 @@ input.hidden-inp{position:absolute;opacity:0;width:1px;height:1px;pointer-events
           <div style="font-size:12px;font-weight:700;margin-bottom:2px;">🟢🔴 Crédito bueno vs. crédito malo — alertas de sobreapalancamiento</div>
           <div style="font-size:10px;color:var(--text3);margin-bottom:10px;">
             Distinción de manual de economía: <strong>crédito/deuda "bueno"</strong> financia algo que genera valor o ingreso futuro (educación, inversión) —
-            <strong>crédito/deuda "malo"</strong> financia consumo que se deprecia al instante y no vuelve (ocio, streaming, ropa, delivery, "varios").
+            <strong>crédito/deuda "malo"</strong> financia consumo que se deprecia al instante y no vuelve (ocio, streaming, ropa, delivery).
             Se calcula sobre todo lo cargado vía "Ciclo de tarjeta" en los resúmenes con datos.
           </div>
           <div id="credito-bm-alert"></div>
@@ -998,6 +1001,7 @@ input.hidden-inp{position:absolute;opacity:0;width:1px;height:1px;pointer-events
           <thead><tr><th>Mes</th><th>Alquiler</th><th>Δ Alquiler</th><th>Expensas</th><th>Δ Expensas</th><th>IPC INDEC (mes)</th><th>IPC CABA (mes)</th><th>Pago alquiler</th><th>Pago expensas</th><th></th></tr></thead>
           <tbody id="viv-tb"></tbody>
         </table>
+        <div id="viv-recargos" style="font-size:11px;color:var(--text2);margin-top:8px;"></div>
       </div>
       <div class="card">
         <div class="card-ttl">➕ Cargar / editar mes (Alquiler · Expensas · IPC)</div>
@@ -1017,7 +1021,15 @@ input.hidden-inp{position:absolute;opacity:0;width:1px;height:1px;pointer-events
           <div class="sim-field" style="margin:0;"><span class="sim-lbl">Vencimiento alquiler</span><input class="sim-input" type="date" id="viv-vto-alq"></div>
           <div class="sim-field" style="margin:0;"><span class="sim-lbl">1.er vto. expensas</span><input class="sim-input" type="date" id="viv-vto-exp"></div>
           <div class="sim-field" style="margin:0;"><span class="sim-lbl">2.º vto. expensas (con recargo)</span><input class="sim-input" type="date" id="viv-vto2-exp"></div>
+          <div class="sim-field" style="margin:0;"><span class="sim-lbl">Monto 2.º vto. expensas</span><input class="sim-input" type="text" inputmode="decimal" id="viv-exp2" placeholder="ej. 568.199,44 (vacío = el del PDF cargado)"></div>
         </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:6px;">
+          <div class="sim-field" style="margin:0;"><span class="sim-lbl">Alquiler pagado el</span><input class="sim-input" type="date" id="viv-pag-alq-f"></div>
+          <div class="sim-field" style="margin:0;"><span class="sim-lbl">Monto pagado alquiler</span><input class="sim-input" type="text" inputmode="decimal" id="viv-pag-alq-m" placeholder="ej. 925.000"></div>
+          <div class="sim-field" style="margin:0;"><span class="sim-lbl">Expensas pagadas el</span><input class="sim-input" type="date" id="viv-pag-exp-f"></div>
+          <div class="sim-field" style="margin:0;"><span class="sim-lbl">Monto pagado expensas</span><input class="sim-input" type="text" inputmode="decimal" id="viv-pag-exp-m" placeholder="ej. 568.199,44"></div>
+        </div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:6px;">Monto pagado = lo que salió de tu cuenta. Contra el monto del mes (1.er vto en expensas) la tabla muestra el recargo o el faltante en $ y %. Con fecha cargada el mes queda marcado como pagado.</div>
         <div id="viv-vto-hint" style="font-size:10px;color:var(--text3);margin-bottom:10px;"></div>
         <button class="hdr-btn pri" style="width:100%;" onclick="guardarMesVivienda()">Guardar mes</button>
         <div id="viv-form-status" style="font-size:11px;margin-top:8px;color:var(--text3);"></div>
@@ -1236,6 +1248,13 @@ input.hidden-inp{position:absolute;opacity:0;width:1px;height:1px;pointer-events
         </div>
       </div>
 
+      <div style="display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap;">
+        <button class="hdr-btn pri" id="casa-vista-compras" onclick="casaVista('compras')">🛒 Compras</button>
+        <button class="hdr-btn" id="casa-vista-sil" onclick="casaVista('silviana')">🧼 Silviana (limpieza)</button>
+      </div>
+
+      <div id="casa-sec-compras">
+
       <div class="card">
         <div class="card-ttl">➕ Cargar compra</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;">
@@ -1287,6 +1306,57 @@ input.hidden-inp{position:absolute;opacity:0;width:1px;height:1px;pointer-events
         <div class="card-ttl">🧾 Últimas compras</div>
         <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Fecha</th><th>Rubro</th><th>Producto</th><th>Cantidad</th><th>Total</th><th>Por unidad</th><th>Comercio</th><th>Medio</th><th>Presupuesto</th><th></th></tr></thead><tbody id="casa-tb-rec"></tbody></table></div>
       </div>
+
+      </div><!-- /casa-sec-compras -->
+
+      <!-- 🧼 Silviana (02/12/2026): días que viene, monto pagado y estimativo de horas. Registro dentro de casa/{uid}/_silviana (misma regla ya publicada). -->
+      <div id="casa-sec-silviana" style="display:none;">
+
+        <div class="card">
+          <div class="card-ttl">🧼 Limpieza · Silviana — días, montos y horas</div>
+          <div style="font-size:11px;color:var(--text3);line-height:1.6;">
+            Cargá cada día que viene: fecha, cuánto se le pagó y un <b>estimativo de horas</b> (desde–hasta, por ejemplo 4 a 5). De ahí salen <b>cuánto gastás por mes</b>, <b>cuántas visitas</b>, el <b>$ por hora</b> y la <b>curva</b> de si el gasto sube o baja.
+            Las horas son un <b>estimativo tuyo, no un dato medido</b>: el $/hora se muestra con su rango (pagado ÷ horas hasta · pagado ÷ horas desde). Cada visita puede <b>sumarse al presupuesto</b> como gasto de Limpieza o quedar solo como registro.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-ttl">➕ Cargar visita</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;">
+            <div class="sim-field" style="margin:0;"><span class="sim-lbl">Fecha</span><input class="sim-input" type="date" id="sil-f-fecha"></div>
+            <div class="sim-field" style="margin:0;"><span class="sim-lbl">Monto pagado (ARS)</span><input class="sim-input" type="number" step="any" min="0" inputmode="decimal" id="sil-f-monto" placeholder="Ej: 40000"></div>
+            <div class="sim-field" style="margin:0;"><span class="sim-lbl">Horas estimadas: desde</span><input class="sim-input" type="number" step="0.25" min="0" max="24" inputmode="decimal" id="sil-f-hd" placeholder="Ej: 4"></div>
+            <div class="sim-field" style="margin:0;"><span class="sim-lbl">Horas: hasta (opcional)</span><input class="sim-input" type="number" step="0.25" min="0" max="24" inputmode="decimal" id="sil-f-hh" placeholder="Ej: 5"></div>
+            <div class="sim-field" style="margin:0;"><span class="sim-lbl">Medio de pago</span><select class="sim-input" id="sil-f-medio"><option value="">—</option><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="debito">Débito</option></select></div>
+            <div class="sim-field" style="margin:0;"><span class="sim-lbl">Presupuesto</span><select class="sim-input" id="sil-f-presup"><option value="no">No sumar (solo registro)</option><option value="sumar">Sumar (gasto de Limpieza)</option><option value="ya">Ya lo cargué antes</option></select></div>
+            <div class="sim-field" style="margin:0;grid-column:1/-1;"><span class="sim-lbl">Nota (opcional)</span><input class="sim-input" type="text" id="sil-f-nota" placeholder="Ej: limpieza profunda, vino 2 h más…"></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;">
+            <button class="hdr-btn pri" id="sil-f-btn" onclick="silvGuardar()">Guardar visita</button>
+            <button class="hdr-btn" id="sil-f-cancel" style="display:none;" onclick="silvCancelarEdicion()">Cancelar edición</button>
+            <span id="sil-f-status" style="font-size:12px;"></span>
+          </div>
+          <div style="font-size:10px;color:var(--text3);margin-top:10px;">Si ya cargaste ese pago a mano en el Dashboard, elegí "Ya lo cargué antes" o "No sumar" para no contarlo dos veces. Si dejás las horas vacías la visita cuenta en el gasto pero no en el $/hora. Si ponés solo "desde", se toma como horas exactas.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-ttl">📅 Gasto por mes y curva</div>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;"><span class="sim-lbl" style="margin:0;">Mes</span><select class="sim-input" id="sil-mes" style="max-width:160px;" onchange="renderSilviana()"></select></div>
+          <div id="sil-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;"></div>
+          <div id="sil-dias" style="font-size:11px;color:var(--text2);margin-top:10px;line-height:1.6;"></div>
+          <div id="sil-acum" style="font-size:11px;color:var(--text2);margin-top:4px;line-height:1.6;"></div>
+          <div id="sil-tend" style="font-size:11px;color:var(--text2);margin-top:4px;line-height:1.6;"></div>
+          <div style="position:relative;height:250px;margin-top:16px;"><canvas id="sil-ch"></canvas></div>
+          <div style="overflow-x:auto;margin-top:14px;"><table class="tbl"><thead><tr><th>Mes</th><th>Visitas</th><th>Horas est.</th><th>Total</th><th>Por visita</th><th>$/hora est.</th><th>Var. total</th><th>Var. $/hora</th><th>IPC INDEC del mes</th></tr></thead><tbody id="sil-tb-meses"></tbody></table></div>
+          <div style="font-size:10px;color:var(--text3);margin-top:8px;">El total del mes depende de cuántas veces vino; el <b>$/hora</b> es lo que se compara contra la inflación. El mes en curso está incompleto: no se compara su total con el mes anterior ni entra en la tendencia.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-ttl">🧾 Últimas visitas</div>
+          <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Fecha</th><th>Día</th><th>Horas est.</th><th>Monto</th><th>$/hora est.</th><th>Medio</th><th>Presupuesto</th><th>Nota</th><th></th></tr></thead><tbody id="sil-tb-rec"></tbody></table></div>
+        </div>
+
+      </div><!-- /casa-sec-silviana -->
 
     </div>
 
@@ -1557,6 +1627,13 @@ window._setCasaItem = async (id, data) => {
 };
 window._deleteCasaItem = async id => {
   await remove(ref(db, `casa/${uid}/${id}`));
+};
+// Silviana (02/12/2026): visitas de limpieza dentro del mismo nodo casa/{uid}/_silviana/{id} (la regla ya publicada cubre el uid completo).
+window._setSilvVisita = async (id, data) => {
+  await set(ref(db, `casa/${uid}/_silviana/${id}`), data);
+};
+window._deleteSilvVisita = async id => {
+  await remove(ref(db, `casa/${uid}/_silviana/${id}`));
 };
 // Casa -> presupuesto (21/10/2026). Débito/efectivo/transferencia: gasto real en gastos/{uid}/{y}/{m}.
 // Crédito: 'gasto con tarjeta pago único' en pendientesGasto (mismo mecanismo que "Ciclo de tarjeta"),
@@ -2180,6 +2257,7 @@ const casaUb = ub => ub==='u' ? 'unidad' : ub;
 
 function renderCasa(){
   if(!$('t-casa')) return;
+  safe(renderSilviana,'renderSilviana');
   const items = casaItems();
   // autocompletado de productos y comercios (mantiene el mismo nombre para el mismo producto)
   const dlP=$('casa-dl-prod'), dlC=$('casa-dl-com');
@@ -2382,6 +2460,243 @@ async function casaBorrar(id){
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
+// 🧼 SILVIANA — limpieza por visita: días, monto y estimativo de horas  (02/12/2026)
+// Pedido de Pedro: llevar contabilidad y seguimiento de lo que se gasta en Silviana (qué días viene, cuánto se le paga),
+// ver la curva de si el gasto crece o decrece y sumar un estimativo de horas (4-5 hs, etc.).
+// Decisiones: datos en casa/{uid}/_silviana/{id} (misma regla ya publicada, sin reglas nuevas; casaItems() ignora ese
+// hijo porque no tiene unidad/cantidad). Horas = rango estimado [desde, hasta]: el $/hora se calcula con el punto medio y se
+// muestra el rango (monto/hasta – monto/desde). Es un ESTIMATIVO: no se presenta como dato. El $/hora de un mes usa solo las
+// visitas que tienen horas (monto de esas visitas / horas de esas visitas), para no mezclar visitas sin horas.
+// El mes en curso es parcial: no se compara su total contra el mes anterior ni entra en la tendencia.
+// ═══════════════════════════════════════════════════════════════════════════════
+let silvEditId = null, silvChart = null;
+const SILV_DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const SILV_MEDIOS = { efectivo:'Efectivo', transferencia:'Transfer.', debito:'Débito' };
+const silvH = n => String(Math.round(n*100)/100).replace('.',',');
+const silvRango = (a,b) => (b-a>1e-9) ? silvH(a)+'–'+silvH(b)+' h' : silvH(a)+' h';
+const silvDia = f => { const [y,m,d]=f.split('-').map(Number); return SILV_DIAS[new Date(y,m-1,d).getDay()]; };
+const silvDias = f => { const [y,m,d]=f.split('-').map(Number); return Date.UTC(y,m-1,d)/86400000; };
+function silvEstado(txt, ok){ const e=$('sil-f-status'); if(e){ e.textContent=txt; e.style.color= ok?'var(--green)':'var(--red)'; } }
+
+function silvItems(){
+  const raw = (CASA_LIVE && typeof CASA_LIVE._silviana==='object' && CASA_LIVE._silviana) || {};
+  return Object.entries(raw).map(([id,r])=>{
+    if(!r || typeof r!=='object') return null;
+    const monto = +r.monto;
+    if(!(monto>0) || !/^\d{4}-\d{2}-\d{2}$/.test(r.fecha||'')) return null;
+    let hMin=null, hMax=null;
+    if(r.horasDesde!=null && r.horasDesde!==''){
+      const a=+r.horasDesde, b=(r.horasHasta==null||r.horasHasta==='') ? a : +r.horasHasta;
+      if(a>0 && b>=a && b<=24){ hMin=a; hMax=b; }
+    }
+    return { id, fecha:r.fecha, mes:r.fecha.slice(0,7), monto, hMin, hMax, hMid:hMin==null?null:(hMin+hMax)/2,
+             medio:r.medio||'', presup:r.presup||'no', vinculo:r.vinculo||null, nota:r.nota||'' };
+  }).filter(Boolean).sort((a,b)=>a.fecha.localeCompare(b.fecha)||a.id.localeCompare(b.id));
+}
+// Meses contiguos desde la primera visita hasta el mes actual (un mes sin visitas cuenta como 0: es información).
+function silvMeses(items){
+  if(!items.length) return [];
+  const hoyMes = casaHoy().slice(0,7);
+  let last = items[items.length-1].mes; if(hoyMes>last) last=hoyMes;
+  const por = {};
+  items.forEach(i=>{
+    const o = por[i.mes] || (por[i.mes]={mes:i.mes,n:0,total:0,nH:0,montoH:0,hMin:0,hMax:0,hMid:0});
+    o.n++; o.total+=i.monto;
+    if(i.hMid!=null){ o.nH++; o.montoH+=i.monto; o.hMin+=i.hMin; o.hMax+=i.hMax; o.hMid+=i.hMid; }
+  });
+  const out=[]; let k=items[0].mes, guard=0;
+  while(k<=last && guard++<600){
+    const o = por[k] || {mes:k,n:0,total:0,nH:0,montoH:0,hMin:0,hMax:0,hMid:0};
+    o.pxh    = o.hMid>0 ? o.montoH/o.hMid : null;
+    o.pxhMin = o.hMax>0 ? o.montoH/o.hMax : null;
+    o.pxhMax = o.hMin>0 ? o.montoH/o.hMin : null;
+    o.parcial = (k===hoyMes);
+    out.push(o); k=casaMesSig(k);
+  }
+  return out;
+}
+// Recta de mínimos cuadrados sobre los últimos meses COMPLETOS (hasta 6). Mínimo 3 puntos.
+function silvTendencia(meses){
+  const comp = meses.filter(m=>!m.parcial).slice(-6);
+  if(comp.length<3) return null;
+  const n=comp.length, xs=comp.map((_,i)=>i), ys=comp.map(m=>m.total);
+  const mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n;
+  let sxy=0, sxx=0; xs.forEach((x,i)=>{ sxy+=(x-mx)*(ys[i]-my); sxx+=(x-mx)*(x-mx); });
+  const b = sxx>0 ? sxy/sxx : 0, a = my-b*mx;
+  const pct = my>0 ? b/my*100 : 0;
+  const ajuste = {}; comp.forEach((m,i)=>{ ajuste[m.mes]=a+b*i; });
+  return { n, b, pct, my, ajuste, label: Math.abs(pct)<2 ? 'estable' : (b>0 ? 'sube' : 'baja') };
+}
+
+function renderSilviana(){
+  if(!$('casa-sec-silviana')) return;
+  if($('sil-f-fecha') && !$('sil-f-fecha').value) $('sil-f-fecha').value = casaHoy();
+  const items = silvItems(), meses = silvMeses(items);
+  silvRenderMeses(items, meses);
+  silvRenderRecientes(items);
+}
+
+function silvRenderMeses(items, meses){
+  const sel=$('sil-mes'), kp=$('sil-kpis'), tb=$('sil-tb-meses'); if(!sel||!kp||!tb) return;
+  const dias=$('sil-dias'), acum=$('sil-acum'), tend=$('sil-tend');
+  if(!meses.length){
+    sel.innerHTML='<option value="">—</option>';
+    kp.innerHTML='<div style="font-size:12px;color:var(--text3);grid-column:1/-1;">Todavía no cargaste visitas de Silviana. Cargá la primera arriba.</div>';
+    tb.innerHTML='<tr><td colspan="9" style="color:var(--text3);font-size:12px;">Sin datos.</td></tr>';
+    [dias,acum,tend].forEach(e=>{ if(e) e.innerHTML=''; });
+    if(silvChart){ silvChart.destroy(); silvChart=null; }
+    return;
+  }
+  // mes seleccionado: el que estaba; si no, el último con visitas
+  const prev=sel.value;
+  sel.innerHTML = meses.slice().reverse().map(m=>`<option value="${m.mes}">${viviendaKeyToLabel(m.mes)}${m.parcial?' (en curso)':''}</option>`).join('');
+  const conVisitas = meses.filter(m=>m.n>0);
+  sel.value = meses.some(m=>m.mes===prev) ? prev : conVisitas[conVisitas.length-1].mes;
+  const idx = meses.findIndex(m=>m.mes===sel.value), o = meses[idx], p = idx>0 ? meses[idx-1] : null;
+  const dv = (a,b)=> (b>0) ? casaPct((a/b-1)*100)+' vs mes anterior' : '';
+  const box = (lbl,val,sub)=>`<div class="kpi"><div class="kpi-lbl">${lbl}</div><div class="kpi-val">${val}</div><div class="kpi-sub">${sub||'&nbsp;'}</div></div>`;
+  const nota = o.parcial ? 'mes en curso (parcial)' : '';
+  const hTxt = o.nH ? silvRango(o.hMin,o.hMax) : '—';
+  const hSub = o.nH ? (o.nH<o.n ? `${o.n-o.nH} ${o.n-o.nH===1?'visita sin horas':'visitas sin horas'}` : `en ${o.nH} ${o.nH===1?'visita':'visitas'}`) : (o.n? 'sin horas cargadas':'');
+  const pxhSub = o.pxh!=null ? `rango ${fmt(o.pxhMin)}–${fmt(o.pxhMax)}` + (p&&p.pxh!=null ? ' · '+casaPct((o.pxh/p.pxh-1)*100)+' vs mes ant.' : '') : '';
+  kp.innerHTML =
+      box('Gasto del mes', fmt(o.total), (p&&!o.parcial&&p.total>0)?dv(o.total,p.total):nota)
+    + box('Visitas', String(o.n), o.n? 'ticket prom. '+fmt(o.total/o.n) : '')
+    + box('Horas estimadas', hTxt, hSub)
+    + box('$ por hora (estimado)', o.pxh!=null?fmt(o.pxh):'—', pxhSub);
+  // días de la semana en que viene + intervalo medio entre visitas (todas las visitas cargadas)
+  if(dias){
+    const cnt={}; items.forEach(i=>{ const d=silvDia(i.fecha); cnt[d]=(cnt[d]||0)+1; });
+    const orden=SILV_DIAS.map(d=>[d,cnt[d]||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+    const fechas=[...new Set(items.map(i=>i.fecha))].sort();
+    let inter='';
+    if(fechas.length>=2){ const span=silvDias(fechas[fechas.length-1])-silvDias(fechas[0]); inter=` · Intervalo medio entre visitas: <b>${silvH(span/(fechas.length-1))} días</b> (${fechas.length} días con visita)`; }
+    dias.innerHTML = 'Días que viene (todas las visitas): ' + orden.map(([d,n])=>`<b>${d}</b> ${n}`).join(' · ') + inter;
+  }
+  // costo por hora acumulado vs IPC (primer vs último mes con horas)
+  if(acum){
+    const cH = meses.filter(m=>m.pxh!=null);
+    if(cH.length>=2){
+      const a=cH[0], z=cH[cH.length-1], v=(z.pxh/a.pxh-1)*100, ipc=casaIpcAcum(a.mes,z.mes,'ipcIndec'), ver=casaVeredicto(v,ipc);
+      acum.innerHTML = `$/hora estimado ${viviendaKeyToLabel(a.mes)} → ${viviendaKeyToLabel(z.mes)}: <b>${casaPct(v)}</b> · IPC INDEC mismo tramo: <b>${ipc==null?'falta IPC':casaPct(ipc)}</b> · <span style="color:${ver.col};font-weight:600;">${ver.txt}</span>`;
+    } else acum.innerHTML = '$/hora vs inflación: hacen falta al menos 2 meses con horas cargadas.';
+  }
+  // tendencia del gasto mensual
+  const tr = silvTendencia(meses);
+  if(tend){
+    tend.innerHTML = tr
+      ? `Tendencia del gasto mensual (recta de ajuste sobre los últimos ${tr.n} meses completos): <b>${tr.b>=0?'+':'−'}${fmt(Math.abs(tr.b))} por mes</b> (${casaPct(tr.pct)} del promedio de ${fmt(tr.my)}) → <b>${tr.label}</b>. Indicativo, no una proyección.`
+      : 'Tendencia del gasto mensual: hacen falta al menos 3 meses completos con datos.';
+  }
+  tb.innerHTML = meses.slice().reverse().map(m=>{
+    const i=meses.indexOf(m), a=i>0?meses[i-1]:null;
+    const vT = (a && !m.parcial && a.total>0) ? casaPct((m.total/a.total-1)*100) : (m.parcial?'<span style="color:var(--text3);">en curso</span>':'—');
+    const vH = (a && m.pxh!=null && a.pxh!=null) ? casaPct((m.pxh/a.pxh-1)*100) : '—';
+    const v=VIVIENDA_LIVE[m.mes], ipc=(v&&v.ipcIndec!=null&&isFinite(+v.ipcIndec))?(+v.ipcIndec).toFixed(1)+'%':'<span style="color:var(--text3);">falta</span>';
+    return `<tr><td>${viviendaKeyToLabel(m.mes)}${m.parcial?' <span style="font-size:10px;color:var(--text3);">(en curso)</span>':''}</td><td>${m.n}</td><td>${m.nH?silvRango(m.hMin,m.hMax):'—'}</td><td><b>${fmt(m.total)}</b></td><td>${m.n?fmt(m.total/m.n):'—'}</td><td>${m.pxh!=null?fmt(m.pxh):'—'}</td><td>${vT}</td><td>${vH}</td><td>${ipc}</td></tr>`;
+  }).join('');
+  // gráfico: barras = gasto del mes, línea = $/hora (eje derecho), punteada = tendencia. Solo si la sección está visible.
+  const cv=$('sil-ch');
+  if(silvChart){ silvChart.destroy(); silvChart=null; }
+  if(cv && window.Chart && $('casa-sec-silviana').style.display!=='none'){
+    const ult=meses.slice(-12);
+    silvChart = new Chart(cv.getContext('2d'), { data:{ labels:ult.map(m=>viviendaKeyToLabel(m.mes)+(m.parcial?'*':'')), datasets:[
+        { type:'bar',  label:'Gasto del mes', data:ult.map(m=>m.total), backgroundColor:ult.map(m=>m.parcial?'rgba(0,102,255,.35)':'#0066FF'), yAxisID:'y' },
+        { type:'line', label:'$/hora estimado', data:ult.map(m=>m.pxh), borderColor:'#10B981', backgroundColor:'#10B981', borderWidth:2, pointRadius:3, tension:0.2, spanGaps:false, yAxisID:'y2' },
+        { type:'line', label:'Tendencia del gasto', data:ult.map(m=>tr&&tr.ajuste[m.mes]!=null?tr.ajuste[m.mes]:null), borderColor:'#F59E0B', borderWidth:2, borderDash:[5,4], pointRadius:0, spanGaps:true, yAxisID:'y' } ] },
+      options:{ responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:true,position:'top',labels:{font:{size:10},boxWidth:10}}, tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y!=null?fmt(c.parsed.y):'sin dato'}`}} },
+        scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{position:'left',beginAtZero:true,grid:{color:'#F1F5F9'},ticks:{font:{size:10},callback:v=>'$'+fmtK(v)}},
+                 y2:{position:'right',beginAtZero:true,grid:{display:false},ticks:{font:{size:10},callback:v=>'$'+fmtK(v)}} } } });
+  }
+}
+
+function silvEstadoPres(i){
+  if(i.presup==='ya') return 'ya cargado antes';
+  if(i.presup!=='sumar') return 'no suma';
+  return (i.vinculo && i.vinculo.tipo==='gasto') ? '✔ sumado' : 'sin sumar';
+}
+function silvRenderRecientes(items){
+  const tb=$('sil-tb-rec'); if(!tb) return;
+  const ult=items.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id)).slice(0,25);
+  tb.innerHTML = ult.length ? ult.map(i=>{
+    const pxh = i.hMid!=null ? fmt(i.monto/i.hMid) : '—';
+    const tip = i.hMid!=null && i.hMax>i.hMin ? ` title="Rango ${fmt(i.monto/i.hMax)}–${fmt(i.monto/i.hMin)}"` : '';
+    return `<tr><td>${i.fecha}</td><td>${silvDia(i.fecha)}</td><td>${i.hMin!=null?silvRango(i.hMin,i.hMax):'—'}</td><td><b>${fmt(i.monto)}</b></td><td${tip}>${pxh}</td>
+      <td>${SILV_MEDIOS[i.medio]||'—'}</td><td>${silvEstadoPres(i)}</td><td>${casaEsc(i.nota)||'—'}</td>
+      <td style="white-space:nowrap;"><button class="hdr-btn" style="padding:2px 8px;" title="Editar" onclick="silvEditar('${i.id}')">✏️</button> <button class="hdr-btn" style="padding:2px 8px;" title="Borrar" onclick="silvBorrar('${i.id}')">✕</button></td></tr>`;
+  }).join('') : '<tr><td colspan="9" style="color:var(--text3);font-size:12px;">Sin visitas cargadas.</td></tr>';
+}
+
+function casaVista(v){
+  const sil = v==='silviana';
+  if($('casa-sec-compras'))  $('casa-sec-compras').style.display  = sil ? 'none' : '';
+  if($('casa-sec-silviana')) $('casa-sec-silviana').style.display = sil ? '' : 'none';
+  if($('casa-vista-compras')) $('casa-vista-compras').classList.toggle('pri', !sil);
+  if($('casa-vista-sil'))     $('casa-vista-sil').classList.toggle('pri', sil);
+  if(sil) safe(renderSilviana,'renderSilviana'); else safe(renderCasa,'renderCasa');
+}
+
+async function silvGuardar(){
+  const v=id=>($(id)?.value||'').trim();
+  const fecha=v('sil-f-fecha'), monto=parseFloat(v('sil-f-monto')), medio=v('sil-f-medio'), presup=v('sil-f-presup')||'no', nota=v('sil-f-nota');
+  const hdT=v('sil-f-hd'), hhT=v('sil-f-hh');
+  const hd = hdT===''?null:parseFloat(hdT), hh = hhT===''?null:parseFloat(hhT);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return silvEstado('Falta la fecha.', false);
+  if(fecha>casaHoy()) return silvEstado('La fecha es futura: cargá la visita cuando venga y se le pague.', false);
+  if(!(monto>0)) return silvEstado('El monto pagado tiene que ser mayor que 0.', false);
+  if(hd==null && hh!=null) return silvEstado('Cargá primero las horas "desde" (o dejá las dos vacías).', false);
+  if(hd!=null && !(hd>0 && hd<=24)) return silvEstado('Las horas "desde" tienen que estar entre 0 y 24.', false);
+  if(hh!=null && !(hh>=hd && hh<=24)) return silvEstado('Las horas "hasta" tienen que ser iguales o mayores a "desde" (y hasta 24).', false);
+  if(presup==='sumar' && !medio) return silvEstado('Elegí el medio de pago para sumarlo al presupuesto (o poné "No sumar").', false);
+  if(!window._setSilvVisita) return silvEstado('Firebase todavía no está listo; probá en unos segundos.', false);
+  if(!silvEditId && silvItems().some(i=>i.fecha===fecha) && !confirm(`Ya hay una visita cargada el ${fecha}.\n\n¿Cargar otra el mismo día?`)) return;
+  const id = silvEditId || (Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const prev = silvEditId ? ((CASA_LIVE._silviana||{})[silvEditId]||{}) : {};
+  const hHasta = hd==null ? null : (hh==null ? hd : hh);
+  let nuevo=null, aviso='';
+  try{
+    // 1) efecto en el presupuesto: primero se crea el nuevo vínculo, recién después se quita el viejo (si falla el guardado no se pierde nada)
+    if(presup==='sumar') nuevo = await window._casaWriteGasto('limpieza', monto, 'Silviana'+(hd!=null?' · '+silvRango(hd,hHasta):''), fecha, medio);
+    const data = { fecha, monto, horasDesde:hd, horasHasta:hHasta, medio:medio||null, presup, vinculo:nuevo, nota, creado:prev.creado||Date.now(), editado:Date.now() };
+    try{ await window._setSilvVisita(id, data); }
+    catch(e){ if(nuevo){ try{ await casaQuitarVinculo(nuevo); }catch(e2){ console.warn('[ZAR] no se pudo deshacer el gasto de Silviana tras el fallo:', e2); } } throw e; }
+    if(prev.vinculo){
+      try{ await casaQuitarVinculo(prev.vinculo); }
+      catch(e){ console.warn('[ZAR] no se pudo quitar el gasto anterior de Silviana:', e); aviso=' Ojo: no se pudo quitar el gasto anterior del presupuesto; revisalo en el Dashboard.'; }
+    }
+    const edit=!!silvEditId; silvCancelarEdicion(true);
+    ['sil-f-monto','sil-f-hd','sil-f-hh','sil-f-nota'].forEach(k=>{ if($(k)) $(k).value=''; });
+    silvEstado((edit?'Visita actualizada.':'Visita guardada.')+(nuevo?' Sumada al presupuesto como gasto de Limpieza.':'')+aviso, !aviso);
+  }catch(e){ console.error('[ZAR] silvGuardar falló:', e); silvEstado('No se pudo guardar: '+(e&&e.message||e)+' (¿está publicada la regla del nodo "casa"?)', false); }
+}
+function silvEditar(id){
+  const r=(CASA_LIVE._silviana||{})[id]; if(!r) return;
+  silvEditId=id;
+  const set=(k,val)=>{ if($(k)) $(k).value = val==null?'':val; };
+  set('sil-f-fecha',r.fecha); set('sil-f-monto',r.monto); set('sil-f-hd',r.horasDesde);
+  set('sil-f-hh', (r.horasHasta!=null && r.horasHasta!==r.horasDesde) ? r.horasHasta : '');
+  set('sil-f-medio',r.medio||''); set('sil-f-presup',r.presup||'no'); set('sil-f-nota',r.nota);
+  if($('sil-f-btn')) $('sil-f-btn').textContent='Guardar cambios';
+  if($('sil-f-cancel')) $('sil-f-cancel').style.display='';
+  silvEstado('Editando una visita: cambiá lo que haga falta y guardá.', true);
+  $('sil-f-monto')?.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function silvCancelarEdicion(silencioso){
+  silvEditId=null;
+  if($('sil-f-btn')) $('sil-f-btn').textContent='Guardar visita';
+  if($('sil-f-cancel')) $('sil-f-cancel').style.display='none';
+  if(!silencioso) silvEstado('', true);
+}
+async function silvBorrar(id){
+  const r=(CASA_LIVE._silviana||{})[id]; if(!r) return;
+  const extra = r.vinculo && r.vinculo.tipo==='gasto' ? '\n\nTambién se borra el gasto que había sumado al presupuesto.' : '';
+  if(!confirm(`¿Borrar esta visita?\n${r.fecha} · ${fmt(+r.monto||0)}${extra}`)) return;
+  try{ if(silvEditId===id) silvCancelarEdicion(true); await casaQuitarVinculo(r.vinculo); await window._deleteSilvVisita(id); }
+  catch(e){ console.error('[ZAR] silvBorrar falló:', e); alert('No se pudo borrar: '+(e&&e.message||e)); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
 // 🛡️ BLINDAJE ante borrado de historial / datos del sitio (30/10/2026)
 // Borrar el historial de Safari puede llevarse el almacenamiento del sitio: (1) se pierde el login de Google
 // (la app cae a sesión anónima = solo lectura) y (2) se pierden las claves de localStorage. Los datos de Firebase NO se tocan.
@@ -2545,6 +2860,16 @@ function _pagoDe(r){
   return { tipo, monto: (r.pagoMonto != null && isFinite(+r.pagoMonto)) ? +r.pagoMonto : null,
     fecha: /^\d{4}-\d{2}-\d{2}$/.test(String(r.pagoFecha || '')) ? String(r.pagoFecha) : null, legado: !r.pagoTipo };
 }
+// BG-65 (13/11/2026): el PDF del 29/10 NO imprime la tasa punitoria (septiembre sí: TNA 37,5 %). Se toma la del último
+// resumen anterior que la trajo; si no hay ninguno, 37,5 % (mismo SUPUESTO que simvCalc). `fuente` dice de dónde salió.
+function _punitTnaDe(r){
+  const i = (r && r.pdfInfo) || {};
+  if (i.punitorioTna != null && isFinite(+i.punitorioTna) && +i.punitorioTna > 0) return { tna: +i.punitorioTna, fuente: 'pdf' };
+  const prev = Object.values(RESUMENES_LIVE || {}).filter(x => x && x.cierre && x.pdfInfo && +x.pdfInfo.punitorioTna > 0 && (!r || !r.cierre || x.cierre < r.cierre))
+    .sort((a, b) => b.cierre.localeCompare(a.cierre))[0];
+  if (prev) return { tna: +prev.pdfInfo.punitorioTna, fuente: 'resumen ' + fD(prev.cierre) };
+  return { tna: 37.5, fuente: 'supuesto 37,5 %' };
+}
 // ESTIMACIÓN de la mora por pagar tarde el mínimo: (TNA compensatoria + TNA punitoria del PDF) × días / 365, más IVA 21 %. El resumen real manda.
 function moraEstimada(r){
   const p = _pagoDe(r); if (!p || !p.fecha || !r || !r.vencimiento) return null;
@@ -2552,8 +2877,8 @@ function moraEstimada(r){
   if (!(dias > 0)) return { dias: Math.max(0, dias), monto: 0, base: 0 };
   const i = r.pdfInfo || {};
   const base = i.pagoMinimo != null ? +i.pagoMinimo : (p.monto || 0);
-  const tasa = (+i.tna || 0) + (+i.punitorioTna || 0);
-  return { dias, base, monto: base * tasa / 100 / 365 * dias * 1.21 };
+  const pt = _punitTnaDe(r), tasa = (+i.tna || 0) + pt.tna;
+  return { dias, base, monto: base * tasa / 100 / 365 * dias * 1.21, punitFuente: pt.fuente };
 }
 function _pagoChipTxt(r){
   const p = _pagoDe(r); if (!p) return '';
@@ -2564,7 +2889,7 @@ function _pagoTxtIA(r){
   const mo = moraEstimada(r);
   return p.legado ? 'marcado como pagado, sin monto ni fecha'
     : 'pago registrado: ' + (_PAGO_LBL[p.tipo] || p.tipo) + (p.monto != null ? ' ' + fmt(p.monto) : '') + (p.fecha ? ' el ' + fD(p.fecha) : '')
-      + (mo && mo.dias > 0 ? '; ' + mo.dias + ' día(s) después del vencimiento, mora ≈ ' + fmt(mo.monto) + ' (estimación)' : '');
+      + (mo && mo.dias > 0 ? '; ' + mo.dias + ' día(s) después del vencimiento, mora ≈ ' + fmt(mo.monto) + ' (estimación' + (mo.punitFuente && mo.punitFuente !== 'pdf' ? '; tasa punitoria: ' + mo.punitFuente : '') + ')' : '');
 }
 
 // ── Mercado Pago ──
@@ -2664,12 +2989,15 @@ function _cal45Eventos(){
   const ev = [];
   // BG-43 (13/11/2026): si hay saldo de caja cargado, lo de ese día y anteriores ya está dentro del saldo: no se cuenta dos veces.
   const corte = (CAJA_CFG && CAJA_CFG.saldo != null && /^\d{4}-\d{2}-\d{2}$/.test(String(CAJA_CFG.fechaISO || ''))) ? _isoADate(CAJA_CFG.fechaISO) : null;
-  const add = (d, c, m, sup) => { if (d >= hoy && d <= fin && !(corte && d <= corte)) ev.push({ d, c, m, sup }); };
+  const add = (d, c, m, sup, x) => { if (d >= hoy && d <= fin && !(corte && d <= corte)) ev.push({ d, c, m, sup, x }); };
+  // BG-71 (13/11/2026): «Servicios» del Plan (wifi + luz) y un pago programado de servicios restan los dos.
+  const dupServ = (+PP.servicios || 0) > 0 && _prgLista().some(it => it.cat === 'servicios' || /wi-?fi|internet|\bluz\b|edesur|edenor|personal|movistar|telecom/i.test(it.n || ''));
+  const xServ = dupServ ? ' <span style="font-size:10px;color:var(--amber);">⚠️ hay pagos programados de servicios: si ya están en «Servicios» del Plan (' + fmt(+PP.servicios) + '), se cuentan dos veces. Bajá «Servicios» en el Plan de pagos.</span>' : '';
   for (let k = 0; k < 3; k++){
     const y = hoy.getFullYear(), mth = hoy.getMonth() + k;
     add(new Date(y, mth, 1), 'Sueldo', +PP.sueldo || 0, true);
     add(_habilAtras(new Date(y, mth, 15)), 'Bono (conservador del plan)', +PP.bono || 0, true);
-    add(new Date(y, mth, 15), 'Servicios + otros fijos (fecha estimada)', -((+PP.servicios || 0) + (+PP.otrosFijos || 0)), true);
+    add(new Date(y, mth, 15), 'Servicios + otros fijos (fecha estimada)', -((+PP.servicios || 0) + (+PP.otrosFijos || 0)), true, xServ);
     const vkeys = Object.keys(VIVIENDA_LIVE || {}).filter(x => /^\d{4}-\d{2}$/.test(x)).sort();
     const ultCon = campo => { for (let i = vkeys.length - 1; i >= 0; i--){ const r = VIVIENDA_LIVE[vkeys[i]]; if (r && +r[campo] > 0) return +r[campo]; } return 0; };
     const dRef = new Date(y, mth, 1);
@@ -2678,7 +3006,13 @@ function _cal45Eventos(){
     const mAlq = +rMes.alquiler > 0 ? +rMes.alquiler : ultCon('alquiler');
     const mExp = +rMes.expensas > 0 ? +rMes.expensas : ultCon('expensas');
     if (mAlq > 0 && !rMes.alquilerPagado) add(new Date(y, mth, 5), 'Alquiler', -mAlq, !( +rMes.alquiler > 0));
-    if (mExp > 0 && !rMes.expensasPagado) add(new Date(y, mth, 10), 'Expensas (1.er vto)', -mExp, !( +rMes.expensas > 0));
+    if (mExp > 0 && !rMes.expensasPagado){
+      const dE = new Date(y, mth, 10);
+      add(dE, 'Expensas (1.er vto)', -mExp, !( +rMes.expensas > 0));
+      // BG-72 (13/11/2026): mismo criterio que el Plan de pagos (mamaHasta AAAAMM). Es SUPUESTO, no ingreso comprometido (D-06).
+      if (+PP.mamaHasta > 0 && dE.getFullYear() * 100 + dE.getMonth() + 1 <= +PP.mamaHasta)
+        add(dE, 'Ayuda de mamá para expensas (Plan: hasta ' + String(PP.mamaHasta).slice(4) + '/' + String(PP.mamaHasta).slice(0, 4) + ')', mExp, true);
+    }
   }
   const sb = (typeof simvBase === 'function') ? simvBase() : null;
   if (sb && sb.r && sb.r.vencimiento && sb.info && sb.info.pagoMinimo != null){
@@ -2793,7 +3127,7 @@ function _prgFuente(it, due){
 }
 function _prgAcciones(it, due){
   const a = 'font-size:11px;text-decoration:none;margin-left:8px;white-space:nowrap;';
-  return ' <a href="#" style="' + a + 'color:var(--green);font-weight:700;" onclick="prgMarcarPagado(\'' + it.id + '\',\'' + due + '\');return false;">✓ Pagado</a>'
+  return ' <a href="#" style="' + a + 'color:var(--green);font-weight:700;" onclick="prgMarcarPagado(\'' + it.id + '\',\'' + due + '\');return false;">marcar ✓ Pagado</a>'
     + (it.rep ? ' <a href="#" style="' + a + 'color:var(--text3);" onclick="prgOmitir(\'' + it.id + '\',\'' + due + '\');return false;">omitir</a>' : '');
 }
 // Eventos para el calendario de 45 días (los vencidos sin marcar se anclan en hoy y siguen restando).
@@ -3122,7 +3456,9 @@ function editarMesVivienda(key){
   if (![...ye.options].some(o => o.value === y)) ye.add(new Option(y, y));
   ye.value = y; $('viv-mes-m').value = m;
   const set = (id, v) => { const e = $(id); if (e) e.value = (v == null ? '' : v); };
-  set('viv-alquiler', r.alquiler); set('viv-expensas', r.expensas); set('viv-ipc-indec', r.ipcIndec); set('viv-ipc-caba', r.ipcCaba); set('viv-vto-alq', r.vtoAlquiler); set('viv-vto-exp', r.vtoExpensas); set('viv-vto2-exp', r.vto2Expensas);
+  set('viv-alquiler', r.alquiler); set('viv-expensas', r.expensas); set('viv-ipc-indec', r.ipcIndec); set('viv-ipc-caba', r.ipcCaba); set('viv-vto-alq', r.vtoAlquiler); set('viv-vto-exp', r.vtoExpensas); set('viv-vto2-exp', r.vto2Expensas); set('viv-exp2', r.expensas2 == null ? null : String(r.expensas2).replace('.', ','));
+  const setM = (id, v) => set(id, v == null ? null : String(v).replace('.', ','));
+  set('viv-pag-alq-f', r.alquilerPagadoEl); setM('viv-pag-alq-m', r.alquilerPagadoMonto); set('viv-pag-exp-f', r.expensasPagadoEl); setM('viv-pag-exp-m', r.expensasPagadoMonto);
   vivEditKey = key;
   const st = $('viv-form-status');
   if (st) st.textContent = `Editando ${viviendaKeyToLabel(key)}: cambiá lo que haga falta y guardá. Un campo que vacíes se borra.`;
@@ -3134,18 +3470,22 @@ async function guardarMesVivienda(){
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(key)){ if (st) st.textContent = 'Elegí mes y año primero.'; return; }
   const num = id => { const v = $(id)?.value; return (v === '' || v == null) ? null : +v; };
   const fch = id => { const v = $(id)?.value; return v ? v : null; };
-  const todo = { alquiler: num('viv-alquiler'), expensas: num('viv-expensas'), ipcIndec: num('viv-ipc-indec'), ipcCaba: num('viv-ipc-caba'), vtoAlquiler: fch('viv-vto-alq'), vtoExpensas: fch('viv-vto-exp'), vto2Expensas: fch('viv-vto2-exp') };
+  const numT = id => { const v = $(id)?.value; if (v === '' || v == null) return null; const n = numAR(v); return isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
+  const todo = { alquiler: num('viv-alquiler'), expensas: num('viv-expensas'), ipcIndec: num('viv-ipc-indec'), ipcCaba: num('viv-ipc-caba'), vtoAlquiler: fch('viv-vto-alq'), vtoExpensas: fch('viv-vto-exp'), vto2Expensas: fch('viv-vto2-exp'), expensas2: numT('viv-exp2'),
+    alquilerPagadoEl: fch('viv-pag-alq-f'), alquilerPagadoMonto: numT('viv-pag-alq-m'), expensasPagadoEl: fch('viv-pag-exp-f'), expensasPagadoMonto: numT('viv-pag-exp-m') };
   const editando = vivEditKey === key;
   // Modo normal: solo se escriben los campos completados (no se pisa nada más, ni el detalle de la liquidación).
   // Modo edición (lápiz): los campos vacíos se borran (null en update = quitar el dato).
   const data = {};
   Object.entries(todo).forEach(([k, v]) => { if (v != null || editando) data[k] = v; });
+  if (data.alquilerPagadoEl) data.alquilerPagado = true;
+  if (data.expensasPagadoEl) data.expensasPagado = true;
   if (!Object.keys(data).length){ if (st) st.textContent = 'No completaste ningún campo.'; return; }
-  if (Object.entries(data).some(([k, v]) => v != null && ((k === 'vtoAlquiler' || k === 'vtoExpensas' || k === 'vto2Expensas') ? !/^\d{4}-\d{2}-\d{2}$/.test(v) : !isFinite(v)))){ if (st) st.textContent = 'Hay un valor que no es un número o una fecha válida.'; return; }
+  if (Object.entries(data).some(([k, v]) => v != null && (/^vto|PagadoEl$/.test(k) ? !/^\d{4}-\d{2}-\d{2}$/.test(v) : !isFinite(v)))){ if (st) st.textContent = 'Hay un valor que no es un número o una fecha válida.'; return; }
   try {
     await window._updateViviendaMes(key, data);
     if (st) st.textContent = `Guardado: ${viviendaKeyToLabel(key)}${editando ? ' (editado)' : ''}.`;
-    ['viv-alquiler','viv-expensas','viv-ipc-indec','viv-ipc-caba','viv-vto-alq','viv-vto-exp','viv-vto2-exp'].forEach(id => { const e = $(id); if (e) e.value = ''; });
+    ['viv-alquiler','viv-expensas','viv-ipc-indec','viv-ipc-caba','viv-vto-alq','viv-vto-exp','viv-vto2-exp','viv-exp2','viv-pag-alq-f','viv-pag-alq-m','viv-pag-exp-f','viv-pag-exp-m'].forEach(id => { const e = $(id); if (e) e.value = ''; });
     vivEditKey = null;
   } catch (err){
     console.error(err);
@@ -3282,7 +3622,7 @@ function vivPagoEstado(vto, pagado, hoy, vto2){
   }
   return { nivel: 'rojo', dias, limite: vto };
 }
-function vivPagoTexto(est, pagadoEl, monto){
+function vivPagoTexto(est, pagadoEl, monto, monto2){
   const f = vivFechaCorta(est.limite);
   switch (est.nivel){
     case 'ok':       return 'pagado' + (VIV_RE_FECHA.test(String(pagadoEl || '')) ? ' el ' + vivFechaCorta(pagadoEl) : '');
@@ -3293,7 +3633,7 @@ function vivPagoTexto(est, pagadoEl, monto){
     case 'recargo': {
       const pct = VIV_VTO_DEFECTO.expensasRecargoPct;
       const cuando = est.dias === 0 ? 'HOY' : est.dias === 1 ? 'mañana' : `faltan ${est.dias} d`;
-      const aprox = (monto != null && typeof fmt === 'function') ? ` · ≈ ${fmt(Math.round(monto * (1 + pct / 100)))}` : '';
+      const aprox = (monto2 != null && typeof fmt === 'function') ? ` · ${fmt(monto2)}` : (monto != null && typeof fmt === 'function') ? ` · ≈ ${fmt(Math.round(monto * (1 + pct / 100)))}` : '';
       return `con +${pct}% hasta el ${f} (${cuando})${aprox}`;
     }
     case 'naranja':  return est.dias === 0 ? `vence HOY (${f})` : est.dias === 1 ? `vence mañana (${f})` : `vence en ${est.dias} d (${f})`;
@@ -3311,7 +3651,45 @@ function vivPagoChip(nivel, texto){
 function vivPagoDatos(r, concepto, key){
   if (!r || r[concepto] == null) return null;
   const esAlq = concepto === 'alquiler', fx = vivFechasMes(key, r);
-  return { monto: r[concepto], pagado: r[concepto + 'Pagado'] === true, vto: esAlq ? fx.alquiler : fx.exp1, vto2: esAlq ? null : fx.exp2, pagadoEl: r[concepto + 'PagadoEl'] };
+  return { monto: r[concepto], pagado: r[concepto + 'Pagado'] === true, vto: esAlq ? fx.alquiler : fx.exp1, vto2: esAlq ? null : fx.exp2, pagadoEl: r[concepto + 'PagadoEl'], monto2: esAlq ? null : (r.expensas2 != null && isFinite(+r.expensas2) ? +r.expensas2 : (r.detalle && r.detalle.total2 != null && isFinite(+r.detalle.total2) ? +r.detalle.total2 : null)),
+    pagadoMonto: (r[concepto + 'PagadoMonto'] != null && isFinite(+r[concepto + 'PagadoMonto'])) ? +r[concepto + 'PagadoMonto'] : null };
+}
+// Recargo / faltante (02/12/2026, pedido de Pedro): con el MONTO PAGADO cargado, la diferencia contra el monto del mes
+// (1.er vto en expensas) se muestra en $ y %. Positiva y pagada después del vencimiento = recargo; positiva y a tiempo = pagado de más;
+// negativa = faltante (en expensas vuelve como «remanente» con interés en la liquidación siguiente).
+function _fmtC(v){ return '$' + (+v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function vivPagoDif(dt){
+  if (!dt || !dt.pagado || dt.pagadoMonto == null || !(dt.monto > 0)) return null;
+  const d = Math.round((dt.pagadoMonto - dt.monto) * 100) / 100;
+  const tarde = VIV_RE_FECHA.test(String(dt.pagadoEl || '')) && VIV_RE_FECHA.test(String(dt.vto || '')) && dt.pagadoEl > dt.vto;
+  return { d, pct: d / dt.monto * 100, tarde, tipo: Math.abs(d) < 0.5 ? 'exacto' : d < 0 ? 'faltante' : tarde ? 'recargo' : 'demas' };
+}
+function vivPagoDifHTML(dt, concepto){
+  const x = vivPagoDif(dt); if (!x) return '';
+  const pct = (x.pct >= 0 ? '+' : '−') + Math.abs(x.pct).toFixed(2).replace('.', ',') + '%';
+  const s = (col, t) => '<div style="font-size:10px;margin:2px 0 0 22px;color:' + col + ';font-weight:600;white-space:nowrap;" title="Pagado ' + _fmtC(dt.pagadoMonto) + ' contra ' + _fmtC(dt.monto) + (concepto === 'expensas' ? ' del 1.er vto' : '') + '">' + t + '</div>';
+  if (x.tipo === 'exacto') return s('var(--text3)', 'pagaste ' + _fmtC(dt.pagadoMonto) + ' (exacto)');
+  if (x.tipo === 'recargo') return s('var(--red)', 'pagaste ' + _fmtC(dt.pagadoMonto) + ' · recargo +' + _fmtC(x.d) + ' (' + pct + ')');
+  if (x.tipo === 'demas') return s('var(--amber)', 'pagaste ' + _fmtC(dt.pagadoMonto) + ' · de más +' + _fmtC(x.d) + ' (' + pct + '; ¿saldo a favor?)');
+  return s('var(--amber)', 'pagaste ' + _fmtC(dt.pagadoMonto) + ' · faltaron ' + _fmtC(-x.d) + (concepto === 'expensas' ? ' (vuelve como remanente con interés)' : ''));
+}
+// Antes de pagar (02/12/2026, pedido de Pedro): los dos montos y cuánto cuesta el 2.º vto en $ y %.
+function vivVtosHTML(dt){
+  if (!dt || dt.pagado || dt.monto2 == null || !(dt.monto > 0)) return '';
+  const d = Math.round((dt.monto2 - dt.monto) * 100) / 100, pct = (d / dt.monto * 100).toFixed(2).replace('.', ',');
+  const f1 = vivFechaCorta(dt.vto), f2 = vivFechaCorta(dt.vto2);
+  return '<div style="font-size:10px;margin:2px 0 0 22px;color:var(--text2);line-height:1.4;">1.er vto' + (f1 ? ' ' + f1 : '') + ': <strong>' + _fmtC(dt.monto) + '</strong><br>2.º vto' + (f2 ? ' ' + f2 : '') + ': <strong>' + _fmtC(dt.monto2) + '</strong> <span style="color:var(--red);">(recargo +' + _fmtC(d) + ' · +' + pct + '%)</span></div>';
+}
+// Resumen del año en curso: recargos pagados y faltantes (solo meses con monto pagado cargado).
+function vivRecargosResumen(){
+  const el = $('viv-recargos'); if (!el) return;
+  const anio = _hoyISO().slice(0, 4); let rec = 0, nRec = 0, falt = 0, nFalt = 0, nCon = 0;
+  Object.entries(VIVIENDA_LIVE || {}).filter(([k]) => /^\d{4}-\d{2}$/.test(k) && k.startsWith(anio)).forEach(([k, r]) => {
+    ['alquiler', 'expensas'].forEach(c => { const x = vivPagoDif(vivPagoDatos(r, c, k)); if (!x) return; nCon++;
+      if (x.tipo === 'recargo'){ rec += x.d; nRec++; } else if (x.tipo === 'faltante'){ falt += -x.d; nFalt++; } });
+  });
+  el.innerHTML = nCon ? 'Pagos con monto cargado en ' + anio + ': ' + nCon + ' · recargos pagados <strong style="color:var(--red);">' + _fmtC(rec) + '</strong> (' + nRec + ')' + (nFalt ? ' · faltantes ' + _fmtC(falt) + ' (' + nFalt + ')' : '')
+    : 'Cargá el «monto pagado» en el formulario de abajo (o con ✏️) para ver recargos y faltantes en $ y %.';
 }
 function vivPagoCelda(key, concepto, r, hoy){
   const dt = vivPagoDatos(r, concepto, key);
@@ -3319,8 +3697,8 @@ function vivPagoCelda(key, concepto, r, hoy){
   let est = vivPagoEstado(dt.vto, dt.pagado, hoy, dt.vto2);
   // meses anteriores al actual, sin pago marcado ni vencimiento: no son "pendientes", solo no se marcaron (datos anteriores a esta función)
   if (est.nivel === 'sinvto' && key < vivHoyKey(hoy)) est = { nivel: 'nomarca', dias: null, limite: null };
-  const chip = vivPagoChip(est.nivel, vivPagoTexto(est, dt.pagadoEl, dt.monto));
-  return `<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" ${dt.pagado ? 'checked' : ''} onchange="vivTogglePago('${key}','${concepto}',this.checked)" style="width:16px;height:16px;accent-color:#10B981;cursor:pointer;" title="Marcar como pagado / no pagado"> ${chip}</label>`;
+  const chip = vivPagoChip(est.nivel, vivPagoTexto(est, dt.pagadoEl, dt.monto, dt.monto2));
+  return `<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" ${dt.pagado ? 'checked' : ''} onchange="vivTogglePago('${key}','${concepto}',this.checked)" style="width:16px;height:16px;accent-color:#10B981;cursor:pointer;" title="Marcar como pagado / no pagado"> ${chip}</label>${dt.pagado ? vivPagoDifHTML(dt, concepto) : vivVtosHTML(dt)}`;
 }
 // Pendientes para el aviso del Dashboard: rojo/naranja/recargo/amarillo de cualquier mes cargado, más los del mes en curso sin vencimiento.
 function vivPagosPendientes(live, hoy){
@@ -3367,7 +3745,13 @@ async function vivTogglePago(key, concepto, val){
   try {
     const h = new Date(), iso = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
     // null en update = quitar el campo (al desmarcar no queda "false" suelto)
-    await window._updateViviendaMes(key, { [concepto + 'Pagado']: val ? true : null, [concepto + 'PagadoEl']: val ? iso : null });
+    const dt = vivPagoDatos(VIVIENDA_LIVE[key], concepto, key);
+    let mAuto = null;
+    if (val && dt){
+      mAuto = (dt.monto2 != null && VIV_RE_FECHA.test(String(dt.vto || '')) && iso > dt.vto) ? dt.monto2 : dt.monto;
+      if (dt.pagadoMonto != null) mAuto = dt.pagadoMonto;   // si ya lo cargaste a mano, no se pisa
+    }
+    await window._updateViviendaMes(key, { [concepto + 'Pagado']: val ? true : null, [concepto + 'PagadoEl']: val ? iso : null, [concepto + 'PagadoMonto']: val ? mAuto : null });
   } catch (err){
     console.error(err);
     try { renderVivienda(); renderAvisoPagosVivienda(); } catch (e){}
@@ -3377,24 +3761,25 @@ async function vivTogglePago(key, concepto, val){
 function renderVivienda(){
   const tb = $('viv-tb'); if(!tb) return;
   try { vivMesInit(); } catch (e){ console.error(e); }
-  let lastAlq = null, lastExp = null;
+  let lastAlq = null, lastExp = null, lastAlqK = null, lastExpK = null;
+  const _colD = s => /^\+(?!0\.0%)/.test(s) ? 'var(--red)' : 'var(--text3)';
   const entradas = Object.entries(VIVIENDA_LIVE).sort((a,b) => a[0].localeCompare(b[0]));
   const rows = entradas.map(([key, r])=>{
     let dAlq = '—', dExp = '—';
     if (r.alquiler != null) {
-      if (lastAlq != null) { const p=(r.alquiler/lastAlq-1)*100; dAlq = (p>=0?'+':'')+p.toFixed(1)+'%'; }
-      lastAlq = r.alquiler;
+      if (lastAlq != null) { const p=(r.alquiler/lastAlq-1)*100; dAlq = (p>=0?'+':'')+p.toFixed(1)+'%' + (_mesesEntre(lastAlqK, key) > 1 ? ' (vs ' + viviendaKeyToLabel(lastAlqK).split(' ')[0] + ')' : ''); }
+      lastAlq = r.alquiler; lastAlqK = key;
     }
     if (r.expensas != null) {
-      if (lastExp != null) { const p=(r.expensas/lastExp-1)*100; dExp = (p>=0?'+':'')+p.toFixed(1)+'%'; }
-      lastExp = r.expensas;
+      if (lastExp != null) { const p=(r.expensas/lastExp-1)*100; dExp = (p>=0?'+':'')+p.toFixed(1)+'%' + (_mesesEntre(lastExpK, key) > 1 ? ' (vs ' + viviendaKeyToLabel(lastExpK).split(' ')[0] + ')' : ''); }
+      lastExp = r.expensas; lastExpK = key;
     }
     return `<tr>
       <td>${viviendaKeyToLabel(key)}</td>
       <td>${r.alquiler!=null?fmt(r.alquiler):'<span style="color:var(--text3);">falta dato</span>'}</td>
-      <td style="color:${dAlq.startsWith('+')?'var(--red)':'var(--text3)'};">${dAlq}</td>
+      <td style="color:${_colD(dAlq)};">${dAlq}</td>
       <td>${r.expensas!=null?fmt(r.expensas):'<span style="color:var(--text3);">falta dato</span>'}</td>
-      <td style="color:${dExp.startsWith('+')?'var(--red)':'var(--text3)'};">${dExp}</td>
+      <td style="color:${_colD(dExp)};">${dExp}</td>
       <td>${r.ipcIndec!=null?r.ipcIndec.toFixed(1)+'%':'<span style="color:var(--text3);">—</span>'}</td>
       <td>${r.ipcCaba!=null?r.ipcCaba.toFixed(1)+'%':'<span style="color:var(--text3);">—</span>'}</td>
       <td>${vivPagoCelda(key,'alquiler',r)}</td>
@@ -3435,6 +3820,7 @@ function renderVivienda(){
     stb.innerHTML = SERVICIOS_HIST.map(s=>`<tr><td>${s.n}</td><td>${fmt(s.monto)}</td><td>${s.fecha}</td><td style="color:var(--text3);">${s.nota||'—'}</td></tr>`).join('');
   }
 
+  try { vivRecargosResumen(); } catch (e){ console.error(e); }
   renderOsde();
   try { renderViviendaDetalle(); } catch (e){ console.error(e); }
 
@@ -3442,7 +3828,7 @@ function renderVivienda(){
   const alertEl = $('viv-alert');
   if (alertEl) {
     alertEl.innerHTML = `
-      <div class="card-ttl">⚠️ Alertas de incremento</div>
+      <div class="card-ttl">⚠️ Alertas de incremento <span style="font-size:10px;font-weight:400;color:var(--text3);">— notas escritas a mano hasta la liquidación de septiembre/2026; lo vigente mes a mes está en el banco de expensas</span></div>
       <div style="font-size:12px;color:var(--text2);line-height:1.7;">
         <b>Alquiler Jun→Jul:</b> +12,3% en un mes — muy por encima del IPC de julio (INDEC 2,1% / CABA 2,9%). Probable renovación/ajuste de contrato, no un simple arrastre de inflación — revisar cláusula de ajuste.<br>
         <b>Expensas Jun→Jul:</b> +26,8% en un mes — salto grande, muy por encima de cualquier IPC mensual. Revisar si hubo expensa extraordinaria (fondo de reserva, obra, deuda del consorcio) o si es un error de carga.<br>
@@ -4208,10 +4594,166 @@ function renderDash(){
   const ke=$('k-sal'); ke.textContent=(sal>=0?'+':'')+fmt(sal); ke.className='kpi-val '+(sal>=0?'g':'r');
   set('k-sal2',`${tasa>=0?'+':''}${tasa.toFixed(1)}% tasa de ahorro`);
   updatePie(gas); renderTx(); populateCatFilter();
+  safe(renderPresupuesto,'renderPresupuesto');
   renderArkad();
   renderDestinosIngreso();
   renderNotasIngresoMensual();
   if (typeof renderSalarioRealIPC === 'function') renderSalarioRealIPC();
+}
+
+// ── Presupuesto del mes (02/12/2026, pedido de Pedro) ─────────────────────────
+// Los KPIs de arriba miden una sola cosa: movimientos ARS del mes + consumos del resumen que vence
+// en el mes. Por eso en diciembre mostraban "+$1.000.000 de superávit" con el alquiler pagado y
+// $1.284.355 de VISA venciendo el 9. Esta card agrega lo que falta, separando dos cosas que NO son
+// lo mismo y que sumadas cuentan la misma plata dos veces:
+//   GASTO DEL MES (devengado) = lo que consumiste: movimientos + consumos de tarjeta + intereses y cargos.
+//   EGRESO DE CAJA           = lo que sale de tus cuentas: movimientos no-crédito, vivienda a tu cargo,
+//                              pagos programados, el pago de la VISA y las cuotas de Mercado Pago.
+// El pago de la VISA es cancelación de pasivo, no gasto. Las cuotas de tarjeta NO se suman aparte:
+// ya están adentro del pago de la VISA (mismo criterio que la carga mensual real de Crédito·DTI).
+function preCfg(){
+  const k = S.year + '-' + S.month;
+  if (!PP.presup) PP.presup = {};
+  if (!PP.presup[k]) PP.presup[k] = {};
+  return PP.presup[k];
+}
+function preSet(campo, val){ const c = preCfg(); c[campo] = val; ppGuardar(); renderDash(); }
+function preToggleMama(campo, el){ preSet(campo, !!el.checked); }
+function preEditarVisa(){
+  const d = preDatos(); if (!d) return;
+  const r = prompt('¿Cuánto pensás pagar de la VISA este mes?\n(mínimo del resumen: ' + fmt(d.visaMin) + ')', String(Math.round(d.visaPago)));
+  if (r === null) return;
+  const t = String(r).trim();
+  if (t === ''){ preSet('pagoVisa', null); return; }   // vacío = volver al mínimo
+  const v = numAR(t);
+  if (!(v >= 0)){ alert('Monto inválido.'); return; }
+  preSet('pagoVisa', Math.round(v * 100) / 100);
+}
+// Intereses y cargos del ciclo: el PDF no trae un campo único, así que se derivan de dos resúmenes
+// consecutivos -> saldo nuevo - saldo anterior + lo pagado - consumos del resumen. El resultado
+// incluye el ajuste por el dólar del saldo en US$, por eso se rotula así y no como "interés".
+function preCargosDe(res){
+  if (!res || !res.cierre) return null;
+  const arr = Object.values(RESUMENES_LIVE || {}).filter(r => r && r.cierre && r.saldo != null)
+    .sort((a, b) => a.cierre.localeCompare(b.cierre));
+  const i = arr.findIndex(r => r.cierre === res.cierre);
+  if (i < 1) return null;
+  const prev = arr[i - 1];
+  const consumos = Object.values(res.transacciones || {}).reduce((t, x) => t + (+x.pesos || 0), 0);
+  const pg = (typeof _pagoDe === 'function') ? _pagoDe(prev) : null;
+  const pagado = pg && pg.monto != null ? +pg.monto : 0;
+  const v = (+res.saldo || 0) - (+prev.saldo || 0) + pagado - consumos;
+  return isFinite(v) ? v : null;
+}
+function preDatos(){
+  const y = S.year, m = S.month; if (!y || !m) return null;
+  const mesKey = y + '-' + m, cfg = preCfg();
+  const todos = fl(S.data.gastos);
+  const movArs = todos.filter(e => e.moneda === 'ARS');
+  const movTotal = movArs.reduce((t, e) => t + (+e.monto || 0), 0);
+  const movCaja  = movArs.filter(e => e.medio !== 'credito').reduce((t, e) => t + (+e.monto || 0), 0);
+  const movCred  = movTotal - movCaja;
+  const usd = todos.filter(e => e.moneda === 'USD').reduce((t, e) => t + (+e.monto || 0), 0);
+  const ing = sARS(fl(S.data.ingresos));
+  const tarjeta = (typeof gastosResumenParaMes === 'function' ? gastosResumenParaMes(y, m) : [])
+    .reduce((t, e) => t + (+e.monto || 0), 0);
+  // Vivienda del mes
+  const viv = ((typeof VIVIENDA_LIVE !== 'undefined' ? VIVIENDA_LIVE : {}) || {})[mesKey] || {};
+  const alq = +viv.alquiler > 0 ? +viv.alquiler : 0;
+  const exp = +viv.expensas > 0 ? +viv.expensas : 0;
+  // Default de mamá: expensas sí mientras el Plan diga que las cubre (mismo criterio que el calendario).
+  const mamaExpDef = (+PP.mamaHasta > 0) && (Number(y) * 100 + Number(m) <= +PP.mamaHasta);
+  const mamaAlq = cfg.mamaAlq != null ? !!cfg.mamaAlq : false;
+  const mamaExp = cfg.mamaExp != null ? !!cfg.mamaExp : !!mamaExpDef;
+  // Pagos programados del mes que todavía no se marcaron pagados
+  let prg = 0, prgN = 0;
+  try{
+    (_prgPend(mesKey + '-01', mesKey + '-31') || []).forEach(({ it }) => { prg += (+it.m || 0); prgN++; });
+  }catch(e){ console.warn('[ZAR] presupuesto: pagos programados', e && e.message); }
+  // VISA: el resumen que VENCE en este mes
+  const res = Object.values(RESUMENES_LIVE || {}).find(r => r && r.vencimiento && String(r.vencimiento).slice(0, 7) === mesKey) || null;
+  const visaMin = res && res.pdfInfo && res.pdfInfo.pagoMinimo != null ? +res.pdfInfo.pagoMinimo : 0;
+  // Si ese resumen ya tiene un pago registrado con monto, la caja del mes es lo que REALMENTE se pagó,
+  // no el mínimo de nuevo (mismo criterio que el calendario). Un pago sin monto (legado) no pisa el mínimo.
+  const visaPg = res && typeof _pagoDe === 'function' ? _pagoDe(res) : null;
+  const visaReal = visaPg && visaPg.monto != null ? +visaPg.monto : null;
+  const visaPago = cfg.pagoVisa != null ? +cfg.pagoVisa : (visaReal != null ? visaReal : visaMin);
+  const cargos = preCargosDe(res);
+  // Mercado Pago del mes, sin pagar
+  let mp = 0;
+  try{
+    mp = (_mpLista() || []).filter(q => q && !q.pag && String(q.f || '').slice(0, 7) === mesKey)
+      .reduce((t, q) => t + (+q.m || 0), 0);
+  }catch(e){ console.warn('[ZAR] presupuesto: Mercado Pago', e && e.message); }
+
+  const vivCaja = (mamaAlq ? 0 : alq) + (mamaExp ? 0 : exp);
+  const mama = (mamaAlq ? alq : 0) + (mamaExp ? exp : 0);
+  const gasto = movTotal + tarjeta + (cargos || 0);
+  const caja = movCaja + vivCaja + prg + visaPago + mp;
+  return { mesKey, ing, movTotal, movCaja, movCred, usd, tarjeta, cargos, alq, exp, mamaAlq, mamaExp,
+           vivCaja, mama, prg, prgN, res, visaMin, visaPago, visaReal, mp, gasto, caja, saldo: ing - caja };
+}
+function preFila(lbl, val, opt){
+  const o = opt || {};
+  return '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;' + (o.borde ? 'border-top:1px solid var(--border);margin-top:4px;padding-top:6px;' : '') + '">'
+    + '<span style="color:' + (o.fuerte ? 'var(--text)' : 'var(--text2)') + ';font-weight:' + (o.fuerte ? '700' : '400') + ';min-width:0;">' + lbl + '</span>'
+    + '<span style="white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:' + (o.fuerte ? '700' : '600') + ';'
+    + (o.col ? 'color:' + o.col + ';' : '') + '">' + (typeof val === 'string' ? val : fmt(val)) + '</span></div>';
+}
+function renderPresupuesto(){
+  const box = $('pre-body'); if (!box) return;
+  const d = preDatos();
+  const mesEl = $('pre-mes');
+  if (!d){ if (mesEl) mesEl.textContent = '—'; box.innerHTML = ''; return; }
+  if (mesEl) mesEl.textContent = (typeof viviendaKeyToLabel === 'function') ? viviendaKeyToLabel(d.mesKey) : d.mesKey;
+  const col2 = 'display:grid;grid-template-columns:1fr 1fr;gap:18px;';
+  const ttl = t => '<div style="font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--text3);text-transform:uppercase;margin-bottom:4px;">' + t + '</div>';
+
+  // Columna 1: gasto devengado
+  let g = ttl('Gasto del mes · lo que consumiste');
+  g += preFila('Movimientos cargados', d.movTotal);
+  g += preFila('Consumos con tarjeta (resumen que vence este mes)', d.tarjeta);
+  g += preFila('Intereses, cargos y ajuste de cambio del resumen',
+        d.cargos == null ? '<span style="color:var(--text3);">sin 2.º resumen</span>' : d.cargos);
+  g += preFila('Total gasto', d.gasto, { fuerte:true, borde:true });
+  if (d.usd > 0) g += '<div style="font-size:10px;color:var(--amber);margin-top:4px;">Aparte: US$ ' + d.usd.toLocaleString('es-AR') + ' cargados en dólares, fuera del total en pesos.</div>';
+  // BG-83: un consumo con crédito cargado a mano entra acá y VUELVE a entrar por el resumen cuando se
+  // sube el PDF que lo contiene (no hay cruce por monto como sí lo hay en Pendientes de resumen).
+  if (d.movCred > 0 && d.tarjeta > 0) g += '<div style="font-size:10px;color:var(--amber);margin-top:4px;line-height:1.5;">⚠️ Hay ' + fmt(d.movCred) + ' cargado a mano con crédito y además consumos del resumen: si es la misma compra, se está contando dos veces (BG-83). Cargá los consumos de tarjeta en «Ciclo de tarjeta», no como movimiento.</div>';
+  g += '<div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.5;">El pago de la VISA no entra acá: cancela deuda, no es gasto.</div>';
+
+  // Columna 2: caja
+  let c = ttl('Egreso de tu caja · lo que sale de tus cuentas');
+  c += preFila('Movimientos pagados (sin crédito)', d.movCaja);
+  c += preFila('Vivienda a tu cargo', d.vivCaja);
+  c += preFila('Pagos programados sin pagar' + (d.prgN ? ' (' + d.prgN + ')' : ''), d.prg);
+  c += '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;">'
+     + '<span style="color:var(--text2);min-width:0;">Pago de la VISA previsto '
+     + '<a href="#" style="font-size:11px;text-decoration:none;color:var(--blue);" onclick="preEditarVisa();return false;">✎ cambiar</a>'
+     + (d.visaReal != null && Math.abs(d.visaPago - d.visaReal) < 1 ? ' <span style="font-size:10px;color:var(--green);">(ya pagado)</span>'
+        : d.visaMin > 0 && Math.abs(d.visaPago - d.visaMin) < 1 ? ' <span style="font-size:10px;color:var(--text3);">(mínimo)</span>' : '')
+     + '</span><span style="white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;">' + fmt(d.visaPago) + '</span></div>';
+  c += preFila('Mercado Pago del mes', d.mp);
+  c += preFila('Total egreso de caja', d.caja, { fuerte:true, borde:true });
+  c += preFila('Ingresos cargados', d.ing);
+  c += preFila(d.saldo >= 0 ? 'Te sobra' : 'Te falta', Math.abs(d.saldo),
+        { fuerte:true, borde:true, col: d.saldo >= 0 ? 'var(--green)' : 'var(--red)' });
+  if (!d.res) c += '<div style="font-size:10px;color:var(--amber);margin-top:6px;line-height:1.5;">No hay ningún resumen cargado que venza en este mes: el pago de la VISA arranca en $0 hasta que subas el PDF (Crédito·DTI → Ciclo de tarjeta VISA).</div>';
+
+  // Lo que cubre mamá
+  const chk = (campo, on, lbl, monto) => '<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer;">'
+    + '<input type="checkbox"' + (on ? ' checked' : '') + ' onchange="preToggleMama(\'' + campo + '\',this)"> ' + lbl
+    + ' <span style="color:var(--text3);">' + fmt(monto) + '</span></label>';
+  let mm = '<div style="border-top:1px solid var(--border);margin-top:14px;padding-top:10px;">'
+    + ttl('Cubierto por mamá · no sale de tu caja')
+    + '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">'
+    + chk('mamaAlq', d.mamaAlq, 'Alquiler', d.alq)
+    + chk('mamaExp', d.mamaExp, 'Expensas', d.exp)
+    + '<span style="margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;">' + fmt(d.mama) + '</span></div>';
+  if (d.alq === 0 && d.exp === 0) mm += '<div style="font-size:10px;color:var(--text3);margin-top:4px;">Sin alquiler ni expensas cargados para este mes en «Vivienda vs IPC».</div>';
+  mm += '<div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.5;">Las cuotas de tarjeta y de compras financiadas no se suman aparte: ya están adentro del pago de la VISA. Sumarlas contaría la misma plata dos veces.</div></div>';
+
+  box.innerHTML = '<div style="' + col2 + '"><div>' + g + '</div><div>' + c + '</div></div>' + mm;
 }
 
 // ── Charts ────────────────────────────────────────────────────────────────────
@@ -4364,9 +4906,21 @@ const VEREDICTO_GASTO_VERDE = [
   m => `Bien ahí -- sólo ${m}% de este mes fue en gustitos. Así se cuida la plata.`,
   m => `${m}% en consumo discrecional este mes. Disciplina real -- seguí así.`
 ];
-function generarVeredictoGastoGeneral(bc, seed){
+function generarVeredictoGastoGeneral(bc, seed, ctx){
   const total = Object.values(bc).reduce((s,v)=>s+v, 0);
   if (total <= 0) return null;
+  // BG-86 (02/12/2026): antes juzgaba solo el % discrecional sobre lo CARGADO, sin mirar el monto ni el
+  // ingreso: con un único gasto de $10.000 sobre $1.000.000 de ingreso disparaba el veredicto rojo.
+  // Con muestra chica (menos de 3 movimientos o menos del 10 % del ingreso del mes) informa, no juzga.
+  // Lo que vuelve absurdo el veredicto es el MONTO, no la cantidad de tickets: con ingreso cargado manda
+  // el % del ingreso; sin ingreso cargado se cae al número de movimientos.
+  const nMov = ctx && ctx.n != null ? +ctx.n : null, ingMes = ctx && ctx.ing != null ? +ctx.ing : 0;
+  const chica = ingMes > 0 ? (total < ingMes * 0.10) : (nMov != null && nMov < 3);
+  if (chica){
+    const pctIng = ingMes > 0 ? ' (' + (total / ingMes * 100).toFixed(1) + ' % de los ingresos cargados)' : '';
+    return { col:'var(--text3)', bg:'var(--bg)', html:'⚪ Muestra chica: llevás ' + fmt(total) + ' cargado' + pctIng
+      + '. El veredicto aparece con más movimientos del mes.' };
+  }
   let malo = 0;
   Object.entries(bc).forEach(([c,v]) => { if (CAT_DISCRECIONAL.has(c)) malo += v; });
   const pct = (malo / total * 100);
@@ -4405,7 +4959,7 @@ function updatePie(gas){
   }
   const veredictoEl = $('pie-veredicto');
   if (veredictoEl){
-    const veredicto = generarVeredictoGastoGeneral(bc, `${S.year}-${S.month}`);
+    const veredicto = generarVeredictoGastoGeneral(bc, `${S.year}-${S.month}`, { n: gas.filter(e=>e.moneda==='ARS').length, ing: sARS(fl(S.data.ingresos)) });
     veredictoEl.innerHTML = veredicto ? `<div style="padding:10px 12px;border-radius:8px;background:${veredicto.bg};border-left:3px solid ${veredicto.col};font-size:11px;line-height:1.5;font-weight:600;color:var(--text);">${veredicto.html}</div>` : '';
   }
 }
@@ -4484,7 +5038,19 @@ function renderTendenciaGastos(){
     el.innerHTML = '<div style="font-size:11px;color:var(--text3);">Todavía no hay suficientes meses con gastos cargados para armar una tendencia.</div>';
     return;
   }
-  const actual = conDatos[conDatos.length - 1], anterior = conDatos[conDatos.length - 2];
+  // BG-89 (02/12/2026): el mes EN CURSO es parcial; compararlo con el anterior completo daba «−100 %» en verde. Se separa y se
+  // compara sólo entre meses completos.
+  const _d = new Date(), _kHoy = _d.getFullYear() + '-' + String(_d.getMonth() + 1).padStart(2, '0');
+  const _norm = k => { const [yy, mm] = k.split('-'); return yy + '-' + String(+mm).padStart(2, '0'); };
+  const enCurso = _norm(conDatos[conDatos.length - 1].k) === _kHoy ? conDatos[conDatos.length - 1] : null;
+  const comp = enCurso ? conDatos.slice(0, -1) : conDatos;
+  const filaEnCurso = enCurso ? `<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;color:var(--text3);">
+      <span>${nombreMesLargo(enCurso.y, enCurso.m)} (en curso, parcial)</span><span>${fmt(enCurso.total)} · no se compara</span></div>` : '';
+  if (comp.length < 2){
+    el.innerHTML = '<div style="font-size:11px;color:var(--text3);">Todavía no hay 2 meses completos con gastos para armar una tendencia.</div>' + filaEnCurso;
+    return;
+  }
+  const actual = comp[comp.length - 1], anterior = comp[comp.length - 2];
   const deltaPct = anterior.total > 0 ? (actual.total - anterior.total) / anterior.total * 100 : null;
   const catActual = categoriasMesHist(actual.y, actual.m), catAnterior = categoriasMesHist(anterior.y, anterior.m);
   let catGanadora = null, catGanadoraDelta = 0;
@@ -4492,7 +5058,7 @@ function renderTendenciaGastos(){
     const d = (catActual[c] || 0) - (catAnterior[c] || 0);
     if (d > catGanadoraDelta){ catGanadoraDelta = d; catGanadora = c; }
   });
-  const pico = conDatos.reduce((a, b) => (b.total > a.total ? b : a), conDatos[0]);
+  const pico = comp.reduce((a, b) => (b.total > a.total ? b : a), comp[0]);
   const temporadaPico = TEMPORADA_MES[pico.m];
   const temporadaActual = actual.k !== pico.k ? TEMPORADA_MES[actual.m] : null;
 
@@ -4504,14 +5070,14 @@ function renderTendenciaGastos(){
     ? `<div style="font-size:11px;color:var(--text3);margin-top:2px;">El mayor salto fue en <strong>${(CM[catGanadora] && CM[catGanadora].n) || catGanadora}</strong> (+${fmt(catGanadoraDelta)}).</div>`
     : '';
   const filaPico = `<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;margin-top:8px;border-top:1px solid var(--border2);padding-top:8px;">
-      <span style="color:var(--text2);">Mes de mayor gasto (últimos ${conDatos.length})</span>
+      <span style="color:var(--text2);">Mes de mayor gasto (últimos ${comp.length} completos)</span>
       <span style="font-weight:700;">${nombreMesLargo(pico.y, pico.m)} · ${fmt(pico.total)}</span>
     </div>`;
   const tagPico = temporadaPico ? `<div style="font-size:11px;color:var(--text3);margin-top:2px;">${temporadaPico.e} ${temporadaPico.t}</div>` : '';
   const tagActual = temporadaActual ? `<div style="font-size:10px;color:var(--text3);margin-top:8px;">${temporadaActual.e} Este mes también cae en temporada alta: ${temporadaActual.t}</div>` : '';
 
   el.innerHTML = `<div style="position:relative;height:110px;margin-bottom:10px;"><canvas id="tendencia-ch"></canvas></div>
-    ${filaVar}${filaCat}${filaPico}${tagPico}${tagActual}
+    ${filaVar}${filaCat}${filaPico}${filaEnCurso}${tagPico}${tagActual}
     <div style="font-size:9px;color:var(--text3);margin-top:8px;">El comentario de temporada es genérico por mes calendario (verano, fiestas, vuelta a clases) -- no es un análisis de tus gastos reales, sólo contexto.</div>`;
 
   if (tendenciaChart){ tendenciaChart.destroy(); tendenciaChart = null; }
@@ -4520,7 +5086,7 @@ function renderTendenciaGastos(){
     tendenciaChart = new Chart(cv.getContext('2d'), {
       type: 'line',
       data: {
-        labels: conDatos.map(x => new Date(x.y, x.m - 1).toLocaleDateString('es-AR', { month: 'short', year: '2-digit' })),
+        labels: conDatos.map(x => new Date(x.y, x.m - 1).toLocaleDateString('es-AR', { month: 'short', year: '2-digit' }) + (x === enCurso ? '*' : '')),
         datasets: [{
           data: conDatos.map(x => x.total), borderColor: '#EF4444', backgroundColor: '#EF444422', fill: true, tension: 0.3,
           pointBackgroundColor: conDatos.map(x => (x.k === pico.k ? '#EF4444' : '#EF444488')),
@@ -4709,10 +5275,45 @@ function renderDebtTable(){
   // Fix 16/09/2026: una deuda tipo 'cuotas' ya liquidada (r<=0, ej. Plan V pagado del todo con
   // el nuevo botón "Registrar pago de tarjeta") no debe seguir sumando su cuota fija al total --
   // antes este cálculo usaba d.c a secas y seguía contando la cuota de un plan en $0.
+  try{ renderDeudasBanner(); }catch(e){ console.error('[ZAR] renderDeudasBanner', e); }
   CUO_TOT = deudasFijasNormalized().reduce((s,d)=>s+((d._tipo==='cuotas'&&d.r<=0)?0:(d.c||0)),0) + live.reduce((s,d)=>s+(d.c||0),0);
   recalcDTI();
 }
 
+// ── Banner de «Deudas activas» (BG-66/73, 13/11/2026): reemplaza el texto fijo de agosto («restan 2 cuotas»).
+// Muestra el último resumen, su pago y el Plan V, y controla la regla del 14/09:
+// Plan V restante (cuotas × cuota) + Otros consumos = saldo del resumen − pagos registrados. Si no cierra, propone (no guarda solo).
+function _deudasInvariante(){
+  const b = (typeof simvBase === 'function') ? simvBase() : null;
+  if (!b || !b.r) return null;
+  const saldo = +b.r.saldo || 0; if (!(saldo > 0)) return null;
+  const pg = _pagoDe(b.r), pagado = pg && pg.monto != null ? +pg.monto : 0;
+  const fij = deudasFijasNormalized();
+  const pv = fij.filter(d => d._tipo === 'cuotas').reduce((s, d) => s + (d.r > 0 ? d.r * (d.c || 0) : 0), 0);
+  const ot = fij.find(d => d._id === 'otros'), otros = ot ? (+ot.s || 0) : 0;
+  const esperado = Math.max(0, Math.round((saldo - pagado - pv) * 100) / 100);
+  return { b, saldo, pg, pagado, pv, otros, esperado, dif: Math.round((otros - esperado) * 100) / 100, legado: !!(pg && pg.monto == null) };
+}
+function renderDeudasBanner(){
+  const el = $('pago-pendiente-banner'); if (!el) return;
+  const x = _deudasInvariante();
+  if (!x){ el.style.display = 'none'; return; }
+  el.style.display = '';
+  const pv = deudasFijasNormalized().find(d => d._id === 'planv73');
+  let h = '<strong>Último resumen:</strong> cierre ' + fD(x.b.r.cierre) + ', saldo ' + fmt(x.saldo) + ' · ' + (x.pg ? _escH(_pagoTxtIA(x.b.r)) : 'sin pago registrado') + '.';
+  if (pv) h += '<br>Plan V 73 %: ' + pv._pagadas + '/' + pv._total + ' cuotas' + (pv.r > 0 ? ', restan ' + pv.r : ' — terminado') + '.';
+  if (x.legado) h += '<br><span style="color:var(--amber);">El pago está marcado sin monto: no puedo controlar «Otros consumos». Cargá el monto en «Resúmenes cargados».</span>';
+  else if (Math.abs(x.dif) > 1) h += '<br><span style="color:var(--red);font-weight:700;">⚠️ No cierra la regla</span> «Plan V restante + Otros = saldo − pagos»: Otros figura ' + fmt(x.otros)
+    + ' y debería ser ' + fmt(x.esperado) + ' (' + fmt(x.saldo) + ' − ' + fmt(x.pagado) + ' pagado − ' + fmt(x.pv) + ' Plan V restante; pesos, sin US$). '
+    + '<button class="hdr-btn" style="width:auto;margin:4px 0 0;padding:3px 8px;font-size:11px;" onclick="aplicarOtrosInvariante()">Aplicar ' + fmt(x.esperado) + '</button>';
+  else h += '<br>✅ «Otros consumos» cuadra con el resumen y el pago registrado.';
+  el.innerHTML = h;
+}
+async function aplicarOtrosInvariante(){
+  const x = _deudasInvariante(); if (!x) return;
+  if (!confirm('¿Poner «Otros consumos» en ' + fmt(x.esperado) + '? (saldo del resumen − pago registrado − Plan V restante)')) return;
+  try{ await window._setSaldoRevolving('otros', x.esperado); }catch(err){ alert('No se pudo aplicar: ' + err.message); }
+}
 // ── Carga mensual REAL (BG-48/60/64, 13/11/2026; definición conservadora, Pedro puede cambiarla) ──
 // carga real = deudas cargadas (CUO_TOT) + cuotas del banco del PRÓXIMO resumen que todavía no están cargadas + Mercado Pago del mes.
 // El pago mínimo NO se suma: ya contiene las cuotas facturadas y duplicaría. Las cuotas del banco salen de «Cuotas a vencer» del PDF;
@@ -4727,17 +5328,30 @@ function cuotasBancoNoCargadas(){
     if (b.info.cuotasAVencer[k] == null) return null;
     const bank = +b.info.cuotasAVencer[k]; if (!(bank >= 0)) return null;
     const txs = simvTxs(b.r).filter(t => +t.pesos > 0 && _esLineaCuota(t.detalle));
-    const usadas = new Set(); let matched = 0, nMatch = 0;
+    const usadas = new Set(); let matched = 0, nMatch = 0; const mItems = [];
     const items = [...deudasFijasNormalized().filter(d => d._tipo === 'cuotas' && d.r > 0), ...liveDeudasNormalized().filter(d => d.c != null && d.r != null && d.r > 0)];
     items.forEach(d => {
-      if (d._tipo === 'cuotas'){ const pv = b.info.planV; if (pv && pv.cuota < pv.de){ matched += d.c; nMatch++; } return; }
+      if (d._tipo === 'cuotas'){ const pv = b.info.planV; if (pv && pv.cuota < pv.de){ matched += d.c; nMatch++; mItems.push({ c: d.c, r: d.r }); } return; }
       const tol = Math.max(1, d.c * 0.01);
       const i = txs.findIndex((t, ix) => !usadas.has(ix) && Math.abs(t.pesos - d.c) <= tol);
-      if (i >= 0){ usadas.add(i); matched += d.c; nMatch++; }
+      if (i >= 0){ usadas.add(i); matched += d.c; nMatch++; mItems.push({ c: d.c, r: d.r }); }
     });
-    return { bank, matched, nMatch, extra: Math.max(0, bank - matched), mes: k, cierre: b.r.cierre };
+    return { bank, matched, nMatch, extra: Math.max(0, bank - matched), mes: k, cierre: b.r.cierre, items: mItems };
   }catch(e){ console.error('[ZAR] cuotasBancoNoCargadas', e); return null; }
 }
+// BG-67/68 (13/11/2026): cuotas del banco NO cargadas para un mes AAAA-MM cualquiera, con el mismo emparejamiento que cuoReal().
+// Los ítems emparejados en el próximo cierre siguen restando mientras les queden cuotas (r > desfase). ESTIMACIÓN.
+function _mesesEntre(a, b){ const [ya, ma] = String(a).split('-').map(Number), [yb, mb] = String(b).split('-').map(Number); return (yb - ya) * 12 + (mb - ma); }
+function bancoNoCargadoMes(key){
+  const bk = cuotasBancoNoCargadas(); if (!bk) return null;
+  const j = _mesesEntre(bk.mes, key); if (j < 0) return null;
+  const b = simvBase(), cav = (b && b.info && b.info.cuotasAVencer) || {};
+  const bank = cav[key] != null ? +cav[key] : 0;
+  const matched = (bk.items || []).reduce((s, it) => s + (it.r > j ? it.c : 0), 0);
+  return { mes: key, bank, matched, extra: Math.max(0, bank - matched) };
+}
+function mpDelMes(key){ return _mpLista().filter(q => String(q.f).slice(0, 7) === key).reduce((a, q) => a + (+q.m || 0), 0); }
+function _mesKeyMas(n){ const h = _hoyISO(); const d = new Date(+h.slice(0, 4), +h.slice(5, 7) - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
 // Mercado Pago del mes en curso (pagadas o no: es compromiso del mes; sin fecha futura cargada el mes siguiente da 0).
 function mpMesActual(){
   const mes = _hoyISO().slice(0, 7);
@@ -4865,14 +5479,33 @@ function renderCashflow90(){
   const ingreso = (ingresoTotalRef() || 0) * 3;
   const deuda = cashflow90Deuda();
   const vivienda = cashflow90Vivienda();
-  const disponible = ingreso - deuda - vivienda;
+  // BG-67 (13/11/2026): antes solo restaba las deudas cargadas; ahora también las cuotas del banco no cargadas (PDF, 3 meses) y MP sin pagar a 90 días.
+  let banco = 0; for (let j = 0; j < 3; j++){ const x = bancoNoCargadoMes(_mesKeyMas(j)); if (x) banco += x.extra; }
+  const hoyI = _hoyISO(), finI = _isoSumar(hoyI, 90);
+  const mp = _mpLista().filter(q => !q.pag && String(q.f) >= hoyI && String(q.f) <= finI).reduce((a, q) => a + (+q.m || 0), 0);
+  const otrosRev = (deudasFijasNormalized().find(d => d._id === 'otros') || {}).s || 0;
+  const disponible = ingreso - deuda - banco - mp - vivienda;
   const col = disponible >= 0 ? 'var(--green)' : 'var(--red)';
+  // Mismo criterio que el Plan de pagos y el calendario (mamaHasta AAAAMM): SUPUESTO, no ingreso comprometido (D-06).
+  let mama = 0;
+  if (+PP.mamaHasta > 0){
+    const vk = Object.keys(VIVIENDA_LIVE || {}).filter(x => /^\d{4}-\d{2}$/.test(x)).sort();
+    let lastExp = 0; vk.forEach(k => { const r = VIVIENDA_LIVE[k]; if (r && +r.expensas > 0) lastExp = +r.expensas; });
+    for (let j = 0; j < 3; j++){ const k = _mesKeyMas(j); if (+k.replace('-', '') <= +PP.mamaHasta) mama += lastExp; }
+  }
+  const disp2 = disponible + mama;
+  const conVisa = disp2 - otrosRev;
+  const fmtS = v => (v < 0 ? '−' : '') + fmt(Math.abs(v));
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;"><span style="color:var(--text2);">Ingreso esperado (3 meses, ref. actual)</span><span style="font-weight:600;">${fmt(ingreso)}</span></div>
-    <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;"><span style="color:var(--text2);">Deuda comprometida (cuotas fijas)</span><span style="font-weight:600;color:var(--red);">-${fmt(deuda)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;"><span style="color:var(--text2);">Deuda comprometida (cuotas fijas cargadas)</span><span style="font-weight:600;color:var(--red);">-${fmt(deuda)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;"><span style="color:var(--text2);">Cuotas del banco no cargadas (PDF, 3 meses; estimación)</span><span style="font-weight:600;color:var(--red);">-${fmt(banco)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;"><span style="color:var(--text2);">Mercado Pago sin pagar (90 días)</span><span style="font-weight:600;color:var(--red);">-${fmt(mp)}</span></div>
     <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0 10px;border-bottom:1px solid var(--border2);"><span style="color:var(--text2);">Vivienda estimada (alquiler+expensas)</span><span style="font-weight:600;color:var(--red);">-${fmt(vivienda)}</span></div>
-    <div style="display:flex;justify-content:space-between;font-size:14px;padding:10px 0 4px;"><span style="font-weight:600;">Disponible antes del día a día</span><span style="font-weight:700;color:${col};">${fmt(disponible)}</span></div>
-    <div style="font-size:10px;color:var(--text3);margin-top:6px;">No incluye gastos variables (alimentación, transporte, ocio, servicios, suscripciones) -- esos se ven mes a mes en el Dashboard. Vivienda repite el último dato real cargado, no proyecta aumentos.</div>`;
+    ${mama > 0 ? `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;"><span style="color:var(--text2);">+ Ayuda de mamá para expensas (Plan: hasta ${String(PP.mamaHasta).slice(4)}/${String(PP.mamaHasta).slice(0, 4)}; SUPUESTO)</span><span style="font-weight:600;color:var(--green);">+${fmt(mama)}</span></div>` : ''}
+    <div style="display:flex;justify-content:space-between;font-size:14px;padding:10px 0 4px;"><span style="font-weight:600;">Disponible antes del día a día</span><span style="font-weight:700;color:${disp2 >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtS(disp2)}</span></div>
+    ${otrosRev > 0 ? `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;"><span style="color:var(--text2);">Si además saldás el saldo VISA financiado («Otros consumos» ${fmt(otrosRev)}) en estos 90 días</span><span style="font-weight:700;color:${conVisa >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtS(conVisa)}</span></div>` : ''}
+    <div style="font-size:10px;color:var(--text3);margin-top:6px;">El saldo VISA financiado no se resta arriba: su ritmo lo fija el Plan de pagos. No incluye gastos variables (alimentación, transporte, ocio, servicios, suscripciones) -- esos se ven mes a mes en el Dashboard. Vivienda repite el último dato real cargado, no proyecta aumentos.</div>`;
 }
 // Próximo resumen estimado (14/09/2026, pedido de Pedro): distingue lo que YA se sabe que va a
 // seguir facturando el próximo ciclo (cuotas comprometidas -- Plan V vía deudasFijasNormalized(),
@@ -5230,16 +5863,16 @@ function parsearDatosPdfVisa(textoCompleto){
 // cargado -- mismo espíritu que VEREDICTO_GASTO_* del Dashboard, pero para deuda de tarjeta: acá
 // bajar SIEMPRE es la buena noticia, no hay "zona sana" de subida como en gasto discrecional.
 const VEREDICTO_SALDO_ROJO = [
-  (p,m) => `Subió ${p}% ($${m}) respecto al resumen anterior -- che, ojo con eso.`,
-  (p,m) => `${p}% más que el resumen pasado (+$${m}). Se te está yendo de mambo la tarjeta.`,
+  (p,m) => `Subió ${p}% (${m}) respecto al resumen anterior -- che, ojo con eso.`,
+  (p,m) => `${p}% más que el resumen pasado (+${m}). Se te está yendo de mambo la tarjeta.`,
 ];
 const VEREDICTO_SALDO_AMARILLO = [
   (p,m) => `Subió ${p}% respecto al anterior -- no es grave, pero vigilalo.`,
-  (p,m) => `Se movió ${p}% para arriba (+$${m}). Zona de alerta, nada más.`,
+  (p,m) => `Se movió ${p}% para arriba (+${m}). Zona de alerta, nada más.`,
 ];
 const VEREDICTO_SALDO_VERDE = [
-  (p,m) => `Bien ahí -- bajó ${p}% ($${m}) respecto al resumen anterior.`,
-  (p,m) => `Bajó ${p}% ($${m}). Así se sanea la deuda, seguí así.`,
+  (p,m) => `Bien ahí -- bajó ${p}% (${m}) respecto al resumen anterior.`,
+  (p,m) => `Bajó ${p}% (${m}). Así se sanea la deuda, seguí así.`,
 ];
 function generarVeredictoSaldo(saldoNuevo, saldoAnterior){
   if (saldoAnterior == null || saldoAnterior <= 0 || saldoNuevo == null || isNaN(saldoNuevo)) return null;
@@ -6069,8 +6702,11 @@ function renderCreditoBuenoMalo(){
   const base = Math.max(0, total - costoFin);
   if (base <= 0){ wrap.style.display = 'none'; return; }
   const buena = sum([...CAT_BUENA]);
-  const mala = sum([...CAT_DISCRECIONAL]);
-  const neutra = Math.max(0, base - buena - mala);
+  // BG-74 (13/11/2026): «Varios» es lo que no se clasificó; contarlo todo como crédito malo inflaba la alerta. Va aparte.
+  const sinClas = agregado.varios || 0;
+  const mala = sum([...CAT_DISCRECIONAL].filter(c => c !== 'varios'));
+  const neutra = Math.max(0, base - buena - mala - sinClas);
+  const pctSin = sinClas / base * 100;
   const pctMala = mala / base * 100;
   const pctBuena = buena / base * 100;
   const pctNeutra = neutra / base * 100;
@@ -6079,7 +6715,7 @@ function renderCreditoBuenoMalo(){
   let nivel, col, bg, verdicto;
   if (pctMala >= 40){
     nivel = '🔴 Alerta alta'; col = 'var(--red)'; bg = 'var(--red-l)';
-    verdicto = `<strong>${pctMala.toFixed(0)}%</strong> de todo lo financiado en cuotas es crédito malo — consumo que se deprecia al instante (ocio, streaming, ropa, delivery, "varios") y no te devuelve nada. Financiarlo a la TNA de la tarjeta (ver Deudas activas) es el "sobreapalancamiento sin sentido" del que hablan los manuales: pagás intereses altos por algo que ya no existe cuando llega el resumen.`;
+    verdicto = `<strong>${pctMala.toFixed(0)}%</strong> de todo lo financiado en cuotas es crédito malo — consumo que se deprecia al instante (ocio, streaming, ropa, delivery) y no te devuelve nada. Financiarlo a la TNA de la tarjeta (ver Deudas activas) es el "sobreapalancamiento sin sentido" del que hablan los manuales: pagás intereses altos por algo que ya no existe cuando llega el resumen.`;
   } else if (pctMala >= 20){
     nivel = '🟡 Moderado'; col = 'var(--amber)'; bg = 'var(--amber-l)';
     verdicto = `<strong>${pctMala.toFixed(0)}%</strong> de lo financiado es crédito malo (consumo que se deprecia). No es crítico todavía, pero es la parte a recortar antes de sumar cuotas nuevas.`;
@@ -6090,7 +6726,7 @@ function renderCreditoBuenoMalo(){
   const alertEl = $('credito-bm-alert');
   if (alertEl){
     alertEl.innerHTML = `<div style="padding:10px 12px;border-radius:8px;background:${bg};border-left:3px solid ${col};font-size:12px;line-height:1.5;color:var(--text2);">
-      <strong style="color:${col};">${nivel}</strong> — ${verdicto}
+      <strong style="color:${col};">${nivel}</strong> — ${verdicto}${sinClas > 0 ? `<br><span style="font-size:11px;color:var(--text3);">Aparte, ${fmt(sinClas)} (${pctSin.toFixed(0)}%) está en «Varios», sin clasificar: si todo fuera consumo, el malo llegaría a ${(pctMala + pctSin).toFixed(0)}%. Clasificalo para afinar.</span>` : ''}
     </div>`;
   }
 
@@ -6110,8 +6746,9 @@ function renderCreditoBuenoMalo(){
     tablaEl.innerHTML =
       filaBucket('🟢', 'Crédito bueno (educación / inversión)', buena, pctBuena, 'var(--green)', [...CAT_BUENA]) +
       filaBucket('⚪', 'Neutro / necesario', neutra, pctNeutra, 'var(--text2)', ['alimentacion', ...CAT_NECESARIO]) +
-      filaBucket('🔴', 'Crédito malo (consumo que se deprecia)', mala, pctMala, 'var(--red)', [...CAT_DISCRECIONAL]) +
-      (costoFin > 0 ? filaBucket('🏦', 'Costo financiero (lo que cobra el banco, % del total)', costoFin, pctCostoFin, 'var(--amber)', ['costofin']) : '');
+      filaBucket('🔴', 'Crédito malo (consumo que se deprecia)', mala, pctMala, 'var(--red)', [...CAT_DISCRECIONAL].filter(c => c !== 'varios')) +
+      (sinClas > 0 ? filaBucket('❔', 'Sin clasificar («Varios»)', sinClas, pctSin, 'var(--text3)', ['varios']) : '') +
+      (costoFin > 0 ? filaBucket('🏦', 'Costo financiero (aparte: % sobre el total del resumen, no suma al 100 %)', costoFin, pctCostoFin, 'var(--amber)', ['costofin']) : '');
   }
 }
 // ── Selector de año + export de la bóveda a JSON (agregado 13/09/2026, tarde) ─
@@ -6565,8 +7202,8 @@ function renderEvR(){
       ${fila('Costo financiero (impuestos e intereses) — aparte, NO es desvío', fmt(c.real.costoFinanciero))}
       ${c.real.usdPuro > 0 ? fila('Consumos en dólares (no entran al comparativo en pesos)', 'US$ ' + c.real.usdPuro.toFixed(2)) : ''}
     </div>
-    <div style="margin-top:8px;padding:9px 11px;border-radius:8px;border-left:3px solid ${sinExp > 0 ? 'var(--amber)' : 'var(--green)'};background:var(--bg);font-size:12px;font-weight:600;">
-      ${sinExp > 0 ? `Desvío sin explicar: ${fmt(sinExp)} — abajo te pregunto qué son.` : 'Desvío totalmente explicado ✅'}
+    <div style="margin-top:8px;padding:9px 11px;border-radius:8px;border-left:3px solid ${sinExp > 0 || c.cobertura < 0.5 ? 'var(--amber)' : 'var(--green)'};background:var(--bg);font-size:12px;font-weight:600;">
+      ${sinExp > 0 ? `Desvío sin explicar: ${fmt(sinExp)} — abajo te pregunto qué son.` : (c.cobertura < 0.5 ? `Todo lo no anticipado tiene categoría (nada queda sin identificar), pero solo ${Math.round(c.cobertura * 100)}% del real estaba anticipado: el desvío está identificado, no previsto.` : 'Desvío identificado ✅ (todo lo no anticipado tiene categoría)')}
     </div>`;
   // Pregunta de suscripciones
   const optsCat = sel => '<option value="">¿Qué es?</option>' + CG.map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${(CM[k] && CM[k].e) || ''} ${(CM[k] && CM[k].n) || k}</option>`).join('');
@@ -6996,40 +7633,27 @@ function renderDTIProj(){
   const key = (y, m) => `${y}-${String(m).padStart(2,'0')}`;
   const cmp = (a, b) => key(a.y,a.m).localeCompare(key(b.y,b.m));
 
-  const withEnd = items.map(d => ({ ...d, end: addMonths(curY, curM, d.r - 1) }));
-
+  // BG-68 (13/11/2026): mes a mes con la MISMA definición que el semáforo (carga mensual real = deudas cargadas + cuotas del banco
+  // no cargadas según «Cuotas a vencer» del último PDF + Mercado Pago del mes). Antes usaba solo lo cargado y no cuadraba con el encabezado.
   const ingFijo = ingresoFijoRef();
-  const pts = [{
-    l: `${MESES[curM - 1]} ${curY}`,
-    dti: ingFijo > 0 ? (CUO_TOT / ingFijo * 100) : 0,
-    note: ''
-  }];
-
-  const seen = new Set();
-  const milestones = withEnd.map(d => d.end)
-    .filter(m => { const k = key(m.y,m.m); if (seen.has(k)) return false; seen.add(k); return true; })
-    .sort(cmp);
-
-  milestones.forEach(ms => {
-    const finishing = withEnd.filter(d => key(d.end.y,d.end.m) === key(ms.y,ms.m));
-    const remaining = withEnd.filter(d => cmp(d.end, ms) > 0);
-    const total = remaining.reduce((s, d) => s + d.c, 0);
-    const next = addMonths(ms.y, ms.m, 1);
-    const nombres = finishing.map(d => d.n.split(' (')[0]).join(', ');
-    pts.push({
-      l: `${MESES[next.m - 1]} ${next.y} +`,
-      dti: ingFijo > 0 ? (total / ingFijo * 100) : 0,
-      note: `✓ ${nombres} vence (${MESES[ms.m - 1].slice(0,3)})`
-    });
-  });
-
-  el.innerHTML=pts.map(p=>{
+  const pts = [];
+  for (let j = 0; j < 13; j++){
+    const ym = addMonths(curY, curM, j), k = key(ym.y, ym.m);
+    const cargadas = items.reduce((s, d) => s + (d.r > j ? d.c : 0), 0);
+    const bx = bancoNoCargadoMes(k), banco = bx ? bx.extra : 0, mp = mpDelMes(k);
+    const total = cargadas + banco + mp;
+    const terminan = items.filter(d => d.r === j).map(d => d.n.split(' (')[0]);
+    pts.push({ l: `${MESES[ym.m - 1]} ${ym.y}`, dti: ingFijo > 0 ? total / ingFijo * 100 : 0,
+      note: (terminan.length ? '✓ terminó ' + terminan.join(', ') + ' · ' : '') + `cargadas ${fmtK(cargadas)} + banco ${fmtK(banco)} + MP ${fmtK(mp)}` });
+    if (j > 0 && total <= 0) break;
+  }
+  el.innerHTML = '<div style="font-size:10px;color:var(--text3);margin-bottom:8px;">Misma definición que el semáforo (carga mensual real / ingreso fijo). Banco = «Cuotas a vencer» del último PDF menos lo ya cargado (ESTIMACIÓN); MP = cuotas con fecha cargada. Sin compras nuevas.</div>' + pts.map(p=>{
     const col=p.dti<20?'var(--green)':p.dti<36?'var(--amber)':'var(--red)';
     return `<div style="margin-bottom:10px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
         <span style="font-size:12px;font-weight:500;">${p.l}</span>
         <span style="display:flex;align-items:center;gap:6px;">
-          ${p.note?`<span style="font-size:10px;color:var(--green);">${p.note}</span>`:''}
+          ${p.note?`<span style="font-size:10px;color:var(--text3);">${p.note}</span>`:''}
           <span style="font-size:12px;font-weight:700;">${p.dti.toFixed(1)}%</span>
         </span>
       </div>
@@ -8532,7 +9156,10 @@ function renderFxExtranjera(){
 
   const lista = $('fx-lista');
   if (lista){
-    const bloques = fxUsdPendientes();
+    // BG-87 (02/12/2026): sólo el ÚLTIMO resumen + lo anotado a mano. Los USD de resúmenes anteriores ya se convirtieron a pesos
+    // en el siguiente (mismo criterio que pendientesResumen()); listarlos inflaba el «Total pendiente».
+    const _todosFx = fxUsdPendientes(), _ultFx = _todosFx.find(b => b.id !== 'manual');
+    const bloques = _todosFx.filter(b => b.id === 'manual' || b === _ultFx);
     if (!bloques.length){
       lista.innerHTML = 'No hay compras en dólares pendientes de conversión en los resúmenes cargados.';
     } else {
@@ -8670,7 +9297,7 @@ function simvCalc(b, P){
   const r = b.r, i = b.info;
   const saldo = +r.saldo || 0, usd = +i.saldoUsd || 0, min = +i.pagoMinimo || 0;
   const tnaF = (i.tna != null ? i.tna : 75) / 100 / 365;
-  const tnaP = (i.punitorioTna != null ? i.punitorioTna : 37.5) / 100 / 365;
+  const tnaP = _punitTnaDe(r).tna / 100 / 365;   // BG-65: mismo criterio que moraEstimada
   const vto = r.vencimiento, pCierre = i.proximoCierre, pVto = i.proximoVto;
   const perc = simvPercepcion(r, i), tc = P.tc, usdArs = usd * tc;
   // Pagando los USD en dólares (después del cierre y hasta el vto) el banco devuelve la percepción 30% en el resumen siguiente:
@@ -8736,7 +9363,18 @@ function renderSimVisaCore(){
     }
     aviso.innerHTML = simvAvisoPlanV(b);
     cuerpo.style.display = '';
+    // BG-70 (13/11/2026): si el resumen ya tiene un pago real, el escenario por defecto es ESE (no «mínimo + resto el día del bono»).
+    if (!SIMV.escElegido){
+      const pr = _pagoDe(b.r);
+      if (pr && pr.monto != null && pr.fecha){
+        if (pr.tipo === 'minimo') SIMV.esc = 'min';
+        else if (pr.tipo === 'total') SIMV.esc = 'total';
+        else { SIMV.esc = 'otro'; SIMV.otroMonto = String(pr.monto).replace('.', ','); SIMV.otroFecha = pr.fecha; }
+      } else SIMV.esc = 'minresto';
+    }
     const d = simvDefaults(b), P = simvParams(b), c = simvCalc(b, P);
+    const capMes = (+PP.sueldo || 0) + (+PP.bono || 0);
+    if (c.salidaCaja > capMes + 0.5) aviso.innerHTML += '<div style="margin:0 0 10px;padding:8px 10px;border-radius:8px;background:var(--red-l);border-left:3px solid var(--red);font-size:11px;line-height:1.5;color:var(--text2);">⚠️ Este escenario exige <strong>' + fmt(c.salidaCaja) + '</strong> de caja; sueldo + bono del Plan suman ' + fmt(capMes) + ' (SUPUESTO, y sin restar alquiler ni fijos). «Queda financiado ' + fmt(c.arrastrePesos + c.arrastreUsd) + '» solo vale si conseguís esa plata.</div>';
     // inputs: sólo se pisan con el default si Pedro no los tocó y no están en foco
     const setIn = (id, campo, val) => { const e = $(id); if (e && document.activeElement !== e && !SIMV.tocado[campo]) e.value = (val != null && isFinite(val)) ? String(Math.round(val * 100) / 100).replace('.', ',') : ''; };
     setIn('simv-consumo-pesos', 'consumoPesos', d.consumoPesos); setIn('simv-consumo-usd', 'consumoUsd', d.consumoUsd); setIn('simv-tc', 'tc', d.tc);
@@ -8977,7 +9615,7 @@ function ppCtx(){
   return { b, c, tc: P.tc };
 }
 function ppMesTxt(iso){ return iso ? simvMesLabel(iso.slice(0, 7)) : '—'; }
-function renderPlanPagos(){ try { renderPlanPagosCore(); } finally { try { renderSaneamiento(); } catch(e){ console.error('[ZAR] renderSaneamiento', e); } } }
+function renderPlanPagos(){ try { renderPlanPagosCore(); } finally { try { renderDeudasBanner(); } catch(e){ console.error('[ZAR] renderDeudasBanner', e); } try { renderSaneamiento(); } catch(e){ console.error('[ZAR] renderSaneamiento', e); } } }
 function renderPlanPagosCore(){
   const card = $('pp-card'); if (!card) return;
   const aviso = $('pp-aviso'), cuerpo = $('pp-cuerpo');
@@ -8997,7 +9635,7 @@ function renderPlanPagosCore(){
     }
     const { b, c, tc } = x;
     const pgB = _pagoDe(b.r);
-    aviso.innerHTML = pgB ? ('<div style="padding:8px 10px;border-radius:8px;background:var(--amber-l);border-left:3px solid var(--amber);font-size:12px;margin-bottom:8px;">El resumen más reciente tiene un pago registrado: ' + _pagoTxtIA(b.r) + '. ' + (pgB.monto != null ? 'La primera fila usa ese pago real y lo que quede se financia con interés.' : 'No tiene monto: el plan asume que se pagó según tu capacidad; cargá el monto desde la columna de pago de Resúmenes.') + '</div>') : '';
+    aviso.innerHTML = pgB ? ('<div style="padding:8px 10px;border-radius:8px;background:var(--amber-l);border-left:3px solid var(--amber);font-size:12px;margin-bottom:8px;">' + (pgB.legado ? 'El resumen más reciente está ' : 'El resumen más reciente tiene un ') + _pagoTxtIA(b.r) + '. ' + (pgB.monto != null ? 'La primera fila usa ese pago real y lo que quede se financia con interés.' : 'No tiene monto: el plan asume que se pagó según tu capacidad; cargá el monto desde la columna de pago de Resúmenes.') + '</div>') : '';
     cuerpo.style.display = '';
     const S = ppSimular(b, c, tc, PP.mamaHasta), S0 = ppSimular(b, c, tc, 0);
     const chip = (a, v, col) => `<div style="padding:5px 9px;border:1px solid var(--border);border-radius:8px;font-size:11px;"><span style="color:var(--text3);">${a}</span> <strong${col ? ' style="color:' + col + ';"' : ''}>${v}</strong></div>`;
@@ -9278,18 +9916,20 @@ function renderHistIngresos(){
 
   // KPIs
   const n=serie.length, pctAyuda=(tP+tE)>0?tE/(tP+tE)*100:0;
-  const conSal=serie.filter(s=>(s.porCat.salario||0)>0);
-  let varSal='—', subSal='sin dos meses de salario cargados';
+  // BG-77 (13/11/2026): compara salario + bono de meses COMPLETOS con el bono separado. Antes: abril ($1.800.000 con el bono adentro) vs. el sueldo solo de noviembre.
+  const _mesHoyK=_hoyISO().slice(0,7), _lab=s=>(s.porCat.salario||0)+(s.porCat.bono||0);
+  const conSal=serie.filter(s=>(s.porCat.salario||0)>0&&(s.porCat.bono||0)>0&&s.k<_mesHoyK);
+  let varSal='—', subSal='faltan dos meses completos con salario y bono separados';
   if(conSal.length>=2){
     const a=conSal[0], b=conSal[conSal.length-1];
-    const v=(b.porCat.salario/a.porCat.salario-1)*100;
+    const v=(_lab(b)/_lab(a)-1)*100;
     varSal=(v>=0?'+':'')+v.toFixed(1)+'%';
-    subSal=_mesCorto(a.k)+' '+fmt(a.porCat.salario)+' → '+_mesCorto(b.k)+' '+fmt(b.porCat.salario);
+    subSal='salario + bono, nominal: '+_mesCorto(a.k)+' '+fmt(_lab(a))+' → '+_mesCorto(b.k)+' '+fmt(_lab(b));
   }
   const ultimo=serie[serie.length-1];
   if(kp) kp.innerHTML=
     '<div class="kpi"><div class="kpi-lbl">Ingreso propio / mes</div><div class="kpi-val g">'+fmt(tP/n)+'</div><div class="kpi-sub">promedio de '+n+' meses</div></div>'+
-    '<div class="kpi"><div class="kpi-lbl">Variación del salario</div><div class="kpi-val b">'+varSal+'</div><div class="kpi-sub">'+subSal+'</div></div>'+
+    '<div class="kpi"><div class="kpi-lbl">Variación salario + bono</div><div class="kpi-val b">'+varSal+'</div><div class="kpi-sub">'+subSal+'</div></div>'+
     '<div class="kpi"><div class="kpi-lbl">Peso de la ayuda</div><div class="kpi-val'+(pctAyuda>=15?'':' b')+'" style="'+(pctAyuda>=15?'color:var(--amber,#f59e0b);':'')+'">'+pctAyuda.toFixed(1)+'%</div><div class="kpi-sub">'+fmt(tE)+' de '+fmt(tP+tE)+' en el período</div></div>'+
     '<div class="kpi"><div class="kpi-lbl">Último mes</div><div class="kpi-val">'+fmt(ultimo.total)+'</div><div class="kpi-sub">'+fmt(ultimo.propio)+' propio'+(ultimo.externo>0?' + '+fmt(ultimo.externo)+' ayuda':'')+'</div></div>';
 
@@ -9671,6 +10311,8 @@ function _reset(){
   ['mv-ad','p-ad'].forEach(id=>{const e=$(id);if(e)e.textContent='0';});
   ['mv-nt','p-nt'].forEach(id=>{const e=$(id);if(e)e.value='';});
   S.cat=null; S.medio=null; setMedio(null); renderCatGrid('mv'); renderCatGrid('p');
+  setCur('ARS');   // BG-85 (02/12/2026): la moneda quedaba pegada en la última usada y el gasto
+                   // siguiente se guardaba en USD sin aviso (un delivery de $10.000 quedó en US$10.000).
   syncFechaInputs();
   prgResetForm('mv'); prgResetForm('p');
 }
